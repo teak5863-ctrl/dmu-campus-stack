@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>DMU 캠퍼스 쌓기 · 호관 선택</title>
+  <meta name="claude:search" content="대학 캠퍼스 배치도에서 건물을 골라 정보를 보는 선택 화면이에요. 입체로 그린 건물을 누르면 학과와 시설, 층 수 미리보기가 나와요. 블록 쌓기 웹게임의 첫 화면이에요." />
+  <meta name="description" content="동양미래대학교 신입생을 위한 캠퍼스 건물 쌓기 웹게임" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+  </div>
+
+  <main class="app">
+    <header class="top">
+      <p class="eyebrow">동양미래대학교 신입생 캠퍼스 가이드</p>
+      <h1>캠퍼스 <span>쌓기</span></h1>
+      <p class="lead">궁금한 호관을 눌러서 골라 보세요. 한 층씩 쌓으면서 그 층에 뭐가 있는지 알려드려요.</p>
+    </header>
+
+    <section class="map-card" aria-label="캠퍼스 배치도">
+      <div class="map-scroll">
+        <svg id="campus" viewBox="-40 -80 1220 670" role="group" aria-label="호관 선택 지도"></svg>
+      </div>
+      <p class="map-hint">건물을 누르거나 아래 번호를 골라 주세요</p>
+    </section>
+
+    <nav class="chips" id="chips" aria-label="호관 목록"></nav>
+
+    <section class="panel" id="panel" aria-live="polite">
+      <div class="panel-empty" id="panelEmpty">
+        <div class="bounce">👆</div>
+        <p>아직 고른 호관이 없어요</p>
+      </div>
+      <div class="panel-body" id="panelBody" hidden>
+        <div class="panel-head">
+          <span class="badge" id="pBadge">3</span>
+          <div>
+            <h2 id="pName">3호관</h2>
+            <p class="nick" id="pNick"></p>
+          </div>
+          <span class="floor-count" id="pFloors"></span>
+        </div>
+        <p class="note" id="pNote" hidden>📝 아직 사진으로 확인하지 못한 임시 정보예요</p>
+        <p class="summary" id="pSummary"></p>
+        <p class="tip" id="pTip" hidden></p>
+        <p class="unknown" id="pUnknown" hidden></p>
+        <ul class="tags" id="pTags"></ul>
+        <div class="mini-tower" id="pTower" aria-hidden="true"></div>
+        <button class="go" id="goBtn" type="button">🏗️ <span id="goLabel">이 호관 쌓으러 가기</span></button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>2026 동양미래대학교 바이브 코딩 웹 콘텐츠 공모전 출품작 · 그래픽은 모두 직접 그린 도형이에요</p>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/buildings.js"></script>
+  <script src="js/select.js"></script>
+</body>
+</html>

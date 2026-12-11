@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>DMU 캠퍼스 쌓기 · 게임</title>
+  <meta name="claude:search" content="대학 건물을 한 층씩 쌓는 타워 스태킹 웹게임이에요. 좌우로 움직이는 층을 타이밍 맞춰 눌러 떨어뜨리고, 쌓을 때마다 그 층에 있는 시설 카드가 나와요. 블록 쌓기, 스태커 장르예요." />
+  <link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+
+    <header class="hud">
+      <a class="back" href="index.html" aria-label="호관 선택으로 돌아가기">←</a>
+      <div class="hud-title"><span class="dot" id="hudDot"></span><b id="hudName">1호관</b></div>
+      <div class="hud-score"><small>점수</small><b id="hudScore">0</b></div>
+      <button class="mute" id="muteBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    </header>
+
+    <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+
+    <div class="floor-card" id="floorCard" hidden>
+      <span class="fc-label" id="fcLabel">1F</span>
+      <div class="fc-body">
+        <p class="fc-title" id="fcTitle">1층에는…</p>
+        <ul class="fc-rooms" id="fcRooms"></ul>
+      </div>
+    </div>
+
+    <div class="combo" id="combo"></div>
+
+    <!-- 시작 화면 -->
+    <section class="overlay" id="startView">
+      <div class="sheet">
+        <span class="big-badge" id="startBadge">1</span>
+        <h1 id="startName">1호관</h1>
+        <p class="sub" id="startNick">대학본부</p>
+        <ol class="how">
+          <li>층이 좌우로 움직여요</li>
+          <li><b>화면을 탭</b>하거나 <b>스페이스바</b>를 누르면 떨어져요</li>
+          <li>아래층과 겹친 만큼만 남아요. 딱 맞추면 <b>PERFECT!</b></li>
+          <li>한 층 쌓을 때마다 그 층에 뭐가 있는지 알려줘요</li>
+        </ol>
+        <button class="btn primary" id="startBtn" type="button">🏗️ 쌓기 시작</button>
+      </div>
+    </section>
+
+    <!-- 결과 화면 -->
+    <section class="overlay" id="resultView" hidden>
+      <div class="sheet">
+        <p class="result-emoji" id="resEmoji">🎉</p>
+        <h2 id="resTitle">완공!</h2>
+        <p class="sub" id="resSub"></p>
+        <div class="stats">
+          <div><small>점수</small><b id="resScore">0</b></div>
+          <div><small>쌓은 층</small><b id="resFloors">0</b></div>
+          <div><small>정확도</small><b id="resAcc">0%</b></div>
+          <div><small>PERFECT</small><b id="resPerfect">0</b></div>
+        </div>
+        <details class="recap" open>
+          <summary>오늘 배운 층</summary>
+          <ul id="recap"></ul>
+        </details>
+        <div class="row">
+          <button class="btn primary" id="retryBtn" type="button">다시 쌓기</button>
+          <a class="btn" href="index.html">호관 고르기</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/buildings.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
