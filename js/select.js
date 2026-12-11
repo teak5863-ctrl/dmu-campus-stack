@@ -59,11 +59,14 @@
     el("circle", { cx: x - 3, cy: y - 4, r: 4, fill: "#ffffff33" }, treeG);
   });
 
-  // 정문 표시 (1호관 쪽)
-  const gate = el("g", { transform: "translate(1035,445)" }, ground);
-  el("rect", { x: -38, y: -16, width: 76, height: 32, rx: 16, fill: "#ff7a45", stroke: "#fff", "stroke-width": 3 }, gate);
-  const gt = el("text", { x: 0, y: 6, "text-anchor": "middle", class: "gate-label" }, gate);
-  gt.textContent = "정문 ↘";
+  // 출입구 표시 (학교 홈페이지 캠퍼스맵 기준 위치)
+  const gates = [["정문", 1095, 318], ["남문", 815, 530], ["서문", 300, 528], ["후문", 408, 135]];
+  const gateLayer = el("g", { "pointer-events": "none" });
+  gates.forEach(([name, x, y], i) => {
+    const gate = el("g", { transform: `translate(${x},${y})` }, gateLayer);
+    el("rect", { x: -34, y: -15, width: 68, height: 30, rx: 15, fill: i === 0 ? "#ff7a45" : "#5a6478", stroke: "#fff", "stroke-width": 3 }, gate);
+    el("text", { x: 0, y: 6, "text-anchor": "middle", class: "gate-label" }, gate).textContent = name;
+  });
 
   /* ---------- 건물: 바닥 도형을 위로 밀어 올려 입체로 ---------- */
   const layer = el("g", {}, svg);
@@ -118,6 +121,8 @@
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(b.id); } });
     nodes[b.id] = g;
   });
+
+  svg.insertBefore(gateLayer, layer.nextSibling); // 출입구는 건물 위에
 
   /* ---------- 번호 칩 ---------- */
   buildings.forEach((b) => {
