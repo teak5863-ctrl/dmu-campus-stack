@@ -43,15 +43,15 @@
   el("polyline", { points: pts([[115,500],[350,520]]), ...road }, ground);
 
   // 운동장
-  el("rect", { x: 130, y: 310, width: 260, height: 152, rx: 8, fill: "#d98c5f" }, ground);
-  el("rect", { x: 146, y: 324, width: 228, height: 124, rx: 4, fill: "#5fae5a", stroke: "#fff", "stroke-width": 3 }, ground);
-  el("line", { x1: 260, y1: 324, x2: 260, y2: 448, stroke: "#fff", "stroke-width": 3 }, ground);
-  el("circle", { cx: 260, cy: 386, r: 20, fill: "none", stroke: "#fff", "stroke-width": 3 }, ground);
-  const fl = el("text", { x: 260, y: 350, "text-anchor": "middle", class: "map-label field-label" }, ground);
+  el("rect", { x: 130, y: 292, width: 260, height: 130, rx: 8, fill: "#d98c5f" }, ground);
+  el("rect", { x: 146, y: 304, width: 228, height: 106, rx: 4, fill: "#5fae5a", stroke: "#fff", "stroke-width": 3 }, ground);
+  el("line", { x1: 260, y1: 304, x2: 260, y2: 410, stroke: "#fff", "stroke-width": 3 }, ground);
+  el("circle", { cx: 260, cy: 357, r: 18, fill: "none", stroke: "#fff", "stroke-width": 3 }, ground);
+  const fl = el("text", { x: 260, y: 328, "text-anchor": "middle", class: "map-label field-label" }, ground);
   fl.textContent = "운동장";
 
   // 나무
-  const trees = [[20,30],[120,20],[140,60],[30,320],[40,360],[110,480],[160,300],[300,295],[350,298],[600,300],[595,350],[600,400],[560,450],[620,470],[700,250],[760,233],[820,215],[905,75],[1060,230],[1090,270],[1110,300],[970,445],[760,520],[870,515],[930,480],[700,335],[640,410],[180,520],[230,525]];
+  const trees = [[20,30],[120,20],[140,60],[30,320],[40,360],[110,480],[160,292],[600,300],[595,350],[600,400],[560,450],[620,470],[700,250],[760,233],[820,215],[905,75],[1060,230],[1090,270],[1110,300],[970,445],[760,520],[870,515],[930,480],[700,335],[640,410],[180,520],[230,525]];
   const treeG = el("g", {}, ground);
   trees.forEach(([x, y], i) => {
     el("ellipse", { cx: x + 3, cy: y + 9, rx: 11, ry: 5, fill: "#0002" }, treeG);
