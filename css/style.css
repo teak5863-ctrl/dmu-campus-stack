@@ -155,11 +155,12 @@ h1 span {
 
 /* ---------- 넓은 화면: 지도 옆에 패널 ---------- */
 @media (min-width: 900px) {
-  .app { grid-template-columns: 1fr 340px; align-items: start; }
-  .top, .chips, .foot { grid-column: 1 / -1; }
+  .app { grid-template-columns: 1fr 340px; grid-template-rows: auto auto auto 1fr auto; align-items: start; }
+  .top, .foot { grid-column: 1 / -1; }
+  .foot { grid-row: 5; }
   .map-card { grid-column: 1; grid-row: 2; }
   .chips { grid-column: 1; grid-row: 3; }
-  .panel { grid-column: 2; grid-row: 2 / span 2; position: sticky; top: 16px; }
+  .panel { grid-column: 2; grid-row: 2 / span 3; position: sticky; top: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -171,3 +172,5 @@ h1 span {
   .pin text { font-size: 38px; }
   .pin .pin-name { display: none; }
 }
+.tip { margin: 0 0 10px; font-size: 14px; line-height: 1.5; background: #e6f6ea; color: #24613a; padding: 9px 11px; border-radius: 10px; word-break: keep-all; }
+.unknown { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }

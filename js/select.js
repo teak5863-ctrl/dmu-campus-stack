@@ -158,6 +158,10 @@
     $("pNick").textContent = b.nickname;
     $("pSummary").textContent = b.summary;
     $("pNote").hidden = !b.tentative;
+    $("pTip").hidden = !b.tip;
+    $("pTip").textContent = b.tip ? `💡 ${b.tip}` : "";
+    $("pUnknown").hidden = !(b.unknownFloor && b.unknownFloor.length);
+    $("pUnknown").textContent = b.unknownFloor ? `🔍 ${b.unknownFloor.join(", ")}: 몇 층인지 확인 중이에요` : "";
     const up = aboveCount(b), down = underCount(b);
     $("pFloors").textContent = b.locked ? "준비 중" : (down ? `지하 ${down} · ` : "") + `지상 ${up}층`;
     $("pTags").innerHTML = "";
@@ -207,6 +211,7 @@
   });
 
   // 주소 끝에 #3 처럼 번호가 있으면 바로 선택
+  // (hash)
   const fromHash = parseInt(location.hash.slice(1), 10);
   if (fromHash) select(fromHash);
 })();
