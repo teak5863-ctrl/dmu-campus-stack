@@ -110,7 +110,8 @@
     const [lx, ly] = b.map.label;
     const pin = el("g", { class: "pin", transform: `translate(${lx},${ly - h - 4})` }, lift);
     el("circle", { r: 24, fill: b.color }, pin);
-    const t = el("text", {}, pin); t.textContent = b.id;
+    const t = el("text", {}, pin); t.textContent = b.badge || b.id;
+    if (b.badge) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "📖";
     const nm = el("text", { y: 42, class: "pin-name" }, pin); nm.textContent = b.name;
 
     g.addEventListener("click", () => select(b.id));
@@ -124,7 +125,8 @@
     c.type = "button";
     c.className = "chip" + (b.locked ? " locked" : "");
     c.dataset.id = b.id;
-    c.innerHTML = `<span class="dot" style="background:${b.color}"></span>${b.name}${b.locked ? " 🔒" : ""}`;
+    c.innerHTML = `<span class="dot" style="background:${b.color}"></span>`;
+    c.append(b.name + (b.locked ? " 🔒" : ""));
     c.addEventListener("click", () => select(b.id));
     chips.appendChild(c);
   });
@@ -134,15 +136,15 @@
   let current = null;
 
   function select(id) {
-    const b = buildings.find((x) => x.id === id);
+    const b = buildings.find((x) => String(x.id) === String(id));
     if (!b) return;
     current = b;
 
     svg.classList.add("has-selection");
-    Object.values(nodes).forEach((n) => n.classList.toggle("selected", +n.dataset.id === id));
+    Object.values(nodes).forEach((n) => n.classList.toggle("selected", n.dataset.id === String(id)));
     if (nodes[id]) layer.appendChild(nodes[id]); // 선택한 건물을 맨 앞으로
     document.querySelectorAll(".chip").forEach((c) => {
-      const on = +c.dataset.id === id;
+      const on = c.dataset.id === String(id);
       c.classList.toggle("selected", on);
       c.style.background = on ? b.color : "";
     });
@@ -152,7 +154,7 @@
     body.hidden = false;
     body.style.animation = "none"; void body.offsetWidth; body.style.animation = "";
 
-    $("pBadge").textContent = b.id;
+    $("pBadge").textContent = b.badge || b.id;
     $("pBadge").style.background = b.color;
     $("pName").textContent = b.name;
     $("pNick").textContent = b.nickname;
@@ -212,6 +214,6 @@
 
   // 주소 끝에 #3 처럼 번호가 있으면 바로 선택
   // (hash)
-  const fromHash = parseInt(location.hash.slice(1), 10);
+  const fromHash = decodeURIComponent(location.hash.slice(1));
   if (fromHash) select(fromHash);
 })();

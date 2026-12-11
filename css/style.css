@@ -174,3 +174,4 @@ h1 span {
 }
 .tip { margin: 0 0 10px; font-size: 14px; line-height: 1.5; background: #e6f6ea; color: #24613a; padding: 9px 11px; border-radius: 10px; word-break: keep-all; }
 .unknown { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+.pin .pin-sub { font-size: 20px; }
