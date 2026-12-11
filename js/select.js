@@ -1,0 +1,212 @@
+/* 호관 선택 화면: 캠퍼스 배치도를 SVG 도형으로 직접 그려요. */
+(function () {
+  const SVG = "http://www.w3.org/2000/svg";
+  const buildings = window.DMU_BUILDINGS || [];
+  const svg = document.getElementById("campus");
+  const chips = document.getElementById("chips");
+  const FLOOR_PX = 7; // 지상 1층당 건물 높이(px)
+
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const pts = (arr) => arr.map((p) => p.join(",")).join(" ");
+  const shade = (hex, amt) => {
+    const n = parseInt(hex.slice(1), 16);
+    const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) =>
+      Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)))
+    );
+    return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  };
+  const isUnder = (label) => /^B/i.test(label);
+  const aboveCount = (b) => b.floors.filter((f) => !isUnder(f.label)).length;
+  const underCount = (b) => b.floors.filter((f) => isUnder(f.label)).length;
+
+  /* ---------- 바닥: 캠퍼스 부지, 길, 운동장, 나무 ---------- */
+  const defs = el("defs", {}, svg);
+  const grad = el("linearGradient", { id: "lawn", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el("stop", { offset: "0", "stop-color": "#c7e6a9" }, grad);
+  el("stop", { offset: "1", "stop-color": "#a8d48a" }, grad);
+
+  const ground = el("g", {}, svg);
+  const site = [[-15,10],[155,0],[160,185],[400,175],[670,160],[940,0],[975,5],[1080,150],[1150,300],[1075,350],[1050,405],[770,545],[280,532],[-10,420],[15,345],[70,282]];
+  el("polygon", { points: pts(site.map(([x, y]) => [x, y + 10])), fill: "#7fae63" }, ground); // 두께감
+  el("polygon", { points: pts(site), fill: "url(#lawn)", stroke: "#7fae63", "stroke-width": 4, "stroke-linejoin": "round" }, ground);
+
+  // 길 (도형으로 단순화)
+  const road = { fill: "none", stroke: "#f3ead7", "stroke-width": 22, "stroke-linecap": "round", "stroke-linejoin": "round" };
+  el("polyline", { points: pts([[110,290],[400,282],[420,262],[600,160]]), ...road }, ground);
+  el("polyline", { points: pts([[420,262],[555,505],[760,505],[1040,400]]), ...road }, ground);
+  el("polyline", { points: pts([[560,320],[900,240],[1060,220]]), ...road }, ground);
+  el("polyline", { points: pts([[115,500],[350,520]]), ...road }, ground);
+
+  // 운동장
+  el("rect", { x: 130, y: 310, width: 260, height: 152, rx: 8, fill: "#d98c5f" }, ground);
+  el("rect", { x: 146, y: 324, width: 228, height: 124, rx: 4, fill: "#5fae5a", stroke: "#fff", "stroke-width": 3 }, ground);
+  el("line", { x1: 260, y1: 324, x2: 260, y2: 448, stroke: "#fff", "stroke-width": 3 }, ground);
+  el("circle", { cx: 260, cy: 386, r: 20, fill: "none", stroke: "#fff", "stroke-width": 3 }, ground);
+  const fl = el("text", { x: 260, y: 350, "text-anchor": "middle", class: "map-label field-label" }, ground);
+  fl.textContent = "운동장";
+
+  // 나무
+  const trees = [[20,30],[120,20],[140,60],[30,320],[40,360],[110,480],[160,300],[300,295],[350,298],[600,300],[595,350],[600,400],[560,450],[620,470],[700,250],[760,233],[820,215],[905,75],[1060,230],[1090,270],[1110,300],[970,445],[760,520],[870,515],[930,480],[700,335],[640,410],[180,520],[230,525]];
+  const treeG = el("g", {}, ground);
+  trees.forEach(([x, y], i) => {
+    el("ellipse", { cx: x + 3, cy: y + 9, rx: 11, ry: 5, fill: "#0002" }, treeG);
+    el("circle", { cx: x, cy: y, r: 11 + (i % 3) * 2, fill: i % 2 ? "#5d9b48" : "#6aad52" }, treeG);
+    el("circle", { cx: x - 3, cy: y - 4, r: 4, fill: "#ffffff33" }, treeG);
+  });
+
+  // 정문 표시 (1호관 쪽)
+  const gate = el("g", { transform: "translate(1035,445)" }, ground);
+  el("rect", { x: -38, y: -16, width: 76, height: 32, rx: 16, fill: "#ff7a45", stroke: "#fff", "stroke-width": 3 }, gate);
+  const gt = el("text", { x: 0, y: 6, "text-anchor": "middle", class: "gate-label" }, gate);
+  gt.textContent = "정문 ↘";
+
+  /* ---------- 건물: 바닥 도형을 위로 밀어 올려 입체로 ---------- */
+  const layer = el("g", {}, svg);
+  const pinLayer = el("g", {}, svg);
+  const nodes = {};
+
+  const drawable = buildings.filter((b) => b.map && !b.locked);
+  // 앞쪽(아래쪽) 건물이 나중에 그려져야 자연스럽게 겹쳐요
+  drawable.sort((a, b) => Math.max(...a.map.shape.map((p) => p[1])) - Math.max(...b.map.shape.map((p) => p[1])));
+
+  drawable.forEach((b) => {
+    const h = Math.max(3, aboveCount(b)) * FLOOR_PX + 6;
+    const base = b.map.shape;
+    const top = base.map(([x, y]) => [x, y - h]);
+    const g = el("g", { class: "bldg", tabindex: 0, role: "button", "aria-label": `${b.name} ${b.nickname}`, "data-id": b.id }, layer);
+
+    el("polygon", { class: "shadow", points: pts(base.map(([x, y]) => [x + 10, y + 8])), fill: "#0003" }, g);
+    const lift = el("g", { class: "lift" }, g);
+
+    // 벽: 각 변마다 사각형, 뒤쪽 벽부터
+    const walls = base.map((p, i) => {
+      const q = base[(i + 1) % base.length];
+      return { p, q, y: (p[1] + q[1]) / 2, dx: q[0] - p[0] };
+    }).sort((a, c) => a.y - c.y);
+    walls.forEach(({ p, q, dx }) => {
+      const tone = dx >= 0 ? -0.35 : -0.2;
+      el("polygon", {
+        points: pts([p, q, [q[0], q[1] - h], [p[0], p[1] - h]]),
+        fill: shade(b.color, tone), stroke: shade(b.color, -0.5), "stroke-width": 1.5, "stroke-linejoin": "round"
+      }, lift);
+      // 창문 줄 (층 구분선)
+      for (let k = 1; k < Math.max(3, aboveCount(b)); k++) {
+        const yy = k * FLOOR_PX + 3;
+        el("line", { x1: p[0], y1: p[1] - yy, x2: q[0], y2: q[1] - yy, stroke: "#ffffff30", "stroke-width": 1 }, lift);
+      }
+    });
+    el("polygon", { points: pts(top), fill: shade(b.color, 0.12), stroke: shade(b.color, -0.45), "stroke-width": 2.5, "stroke-linejoin": "round" }, lift);
+    // 옥상 테두리 안쪽 하이라이트
+    const cx = top.reduce((s, p) => s + p[0], 0) / top.length;
+    const cy = top.reduce((s, p) => s + p[1], 0) / top.length;
+    el("polygon", { points: pts(top.map(([x, y]) => [cx + (x - cx) * 0.82, cy + (y - cy) * 0.82])), fill: "none", stroke: "#ffffff55", "stroke-width": 2 }, lift);
+
+    // 번호 핀 (건물 위)
+    const [lx, ly] = b.map.label;
+    const pin = el("g", { class: "pin", transform: `translate(${lx},${ly - h - 4})` }, lift);
+    el("circle", { r: 24, fill: b.color }, pin);
+    const t = el("text", {}, pin); t.textContent = b.id;
+    const nm = el("text", { y: 42, class: "pin-name" }, pin); nm.textContent = b.name;
+
+    g.addEventListener("click", () => select(b.id));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(b.id); } });
+    nodes[b.id] = g;
+  });
+
+  /* ---------- 번호 칩 ---------- */
+  buildings.forEach((b) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (b.locked ? " locked" : "");
+    c.dataset.id = b.id;
+    c.innerHTML = `<span class="dot" style="background:${b.color}"></span>${b.name}${b.locked ? " 🔒" : ""}`;
+    c.addEventListener("click", () => select(b.id));
+    chips.appendChild(c);
+  });
+
+  /* ---------- 선택 & 정보 패널 ---------- */
+  const $ = (id) => document.getElementById(id);
+  let current = null;
+
+  function select(id) {
+    const b = buildings.find((x) => x.id === id);
+    if (!b) return;
+    current = b;
+
+    svg.classList.add("has-selection");
+    Object.values(nodes).forEach((n) => n.classList.toggle("selected", +n.dataset.id === id));
+    if (nodes[id]) layer.appendChild(nodes[id]); // 선택한 건물을 맨 앞으로
+    document.querySelectorAll(".chip").forEach((c) => {
+      const on = +c.dataset.id === id;
+      c.classList.toggle("selected", on);
+      c.style.background = on ? b.color : "";
+    });
+
+    $("panelEmpty").hidden = true;
+    const body = $("panelBody");
+    body.hidden = false;
+    body.style.animation = "none"; void body.offsetWidth; body.style.animation = "";
+
+    $("pBadge").textContent = b.id;
+    $("pBadge").style.background = b.color;
+    $("pName").textContent = b.name;
+    $("pNick").textContent = b.nickname;
+    $("pSummary").textContent = b.summary;
+    $("pNote").hidden = !b.tentative;
+    const up = aboveCount(b), down = underCount(b);
+    $("pFloors").textContent = b.locked ? "준비 중" : (down ? `지하 ${down} · ` : "") + `지상 ${up}층`;
+    $("pTags").innerHTML = "";
+    b.tags.forEach((t) => { const li = document.createElement("li"); li.textContent = t; $("pTags").appendChild(li); });
+
+    // 미니 타워 미리보기 (B층은 땅 아래로)
+    const tower = $("pTower");
+    tower.innerHTML = "";
+    const unders = b.floors.filter((f) => isUnder(f.label)).reverse(); // 가장 깊은 층부터
+    const ups = b.floors.filter((f) => !isUnder(f.label));
+    let delay = 0;
+    const addFloor = (f, under) => {
+      const d = document.createElement("div");
+      d.className = "fl" + (under ? " under" : "");
+      d.style.width = `${46 + ((f.label.charCodeAt(0) + f.label.length * 7) % 5) * 4}%`;
+      d.style.background = under ? shade(b.color, -0.3) : b.color;
+      d.style.animationDelay = `${delay}ms`;
+      delay += 70;
+      d.title = f.label;
+      tower.appendChild(d);
+    };
+    unders.forEach((f) => addFloor(f, true));
+    const gr = document.createElement("div"); gr.className = "ground"; tower.appendChild(gr);
+    ups.forEach((f) => addFloor(f, false));
+
+    const go = $("goBtn");
+    go.disabled = !!b.locked;
+    $("goLabel").textContent = b.locked ? "곧 열려요" : `${b.name} 쌓으러 가기`;
+
+    history.replaceState(null, "", `#${b.id}`);
+    if (window.innerWidth < 900) $("panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  $("goBtn").addEventListener("click", () => {
+    if (!current || current.locked) return;
+    // 다음 단계: 쌓기 게임 화면(game.html?b=번호)으로 이동할 예정
+    toast(`🏗️ ${current.name} 쌓기 게임은 다음 업데이트에서 열려요!`);
+  });
+
+  // 주소 끝에 #3 처럼 번호가 있으면 바로 선택
+  const fromHash = parseInt(location.hash.slice(1), 10);
+  if (fromHash) select(fromHash);
+})();
