@@ -131,7 +131,7 @@
     c.className = "chip" + (b.locked ? " locked" : "");
     c.dataset.id = b.id;
     c.innerHTML = `<span class="dot" style="background:${b.color}"></span>`;
-    c.append(b.name + (b.locked ? " 🔒" : ""));
+    c.append(b.name + (b.locked ? " 🔒" : b.playable ? " 🎮" : ""));
     c.addEventListener("click", () => select(b.id));
     chips.appendChild(c);
   });
@@ -195,8 +195,8 @@
     ups.forEach((f) => addFloor(f, false));
 
     const go = $("goBtn");
-    go.disabled = !!b.locked;
-    $("goLabel").textContent = b.locked ? "곧 열려요" : `${b.name} 쌓으러 가기`;
+    go.disabled = !b.playable;
+    $("goLabel").textContent = b.playable ? `${b.name} 쌓으러 가기` : "쌓기 게임 준비 중이에요";
 
     history.replaceState(null, "", `#${b.id}`);
     if (window.innerWidth < 900) $("panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -212,9 +212,9 @@
   }
 
   $("goBtn").addEventListener("click", () => {
-    if (!current || current.locked) return;
-    // 다음 단계: 쌓기 게임 화면(game.html?b=번호)으로 이동할 예정
-    toast(`🏗️ ${current.name} 쌓기 게임은 다음 업데이트에서 열려요!`);
+    if (!current) return;
+    if (!current.playable) { toast(`🏗️ ${current.name} 쌓기 게임은 곧 열려요!`); return; }
+    location.href = `game.html#${encodeURIComponent(current.id)}`;
   });
 
   // 주소 끝에 #3 처럼 번호가 있으면 바로 선택
