@@ -73,7 +73,8 @@
   const pinLayer = el("g", {}, svg);
   const nodes = {};
 
-  const drawable = buildings.filter((b) => b.map && !b.locked);
+  const PG = window.DMU_PROGRESS;
+  const drawable = buildings.filter((b) => b.map);
   // 앞쪽(아래쪽) 건물이 나중에 그려져야 자연스럽게 겹쳐요
   drawable.sort((a, b) => Math.max(...a.map.shape.map((p) => p[1])) - Math.max(...b.map.shape.map((p) => p[1])));
 
@@ -81,7 +82,8 @@
     const h = Math.max(3, aboveCount(b)) * FLOOR_PX + 6;
     const base = b.map.shape;
     const top = base.map(([x, y]) => [x, y - h]);
-    const g = el("g", { class: "bldg", tabindex: 0, role: "button", "aria-label": `${b.name} ${b.nickname}`, "data-id": b.id }, layer);
+    const isLocked = b.unlock && !PG.status(b).unlocked;
+    const g = el("g", { class: "bldg" + (isLocked ? " locked-b" : "") + (b.hidden ? " hidden-b" : ""), tabindex: 0, role: "button", "aria-label": `${b.name} ${b.nickname}`, "data-id": b.id }, layer);
 
     el("polygon", { class: "shadow", points: pts(base.map(([x, y]) => [x + 10, y + 8])), fill: "#0003" }, g);
     const lift = el("g", { class: "lift" }, g);
@@ -114,6 +116,8 @@
     const pin = el("g", { class: "pin", transform: `translate(${lx},${ly - h - 4})` }, lift);
     el("circle", { r: 24, fill: b.color }, pin);
     const t = el("text", {}, pin); t.textContent = b.badge || b.id;
+    if (isLocked) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "🔒";
+    else if (PG.isCleared(b.id)) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "✅";
     if (b.badge) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "📖";
     const nm = el("text", { y: 42, class: "pin-name" }, pin); nm.textContent = b.name;
 
@@ -128,10 +132,11 @@
   buildings.forEach((b) => {
     const c = document.createElement("button");
     c.type = "button";
-    c.className = "chip" + (b.locked ? " locked" : "");
+    const st = PG.status(b);
+    c.className = "chip" + (b.unlock && !st.unlocked ? " locked" : "");
     c.dataset.id = b.id;
     c.innerHTML = `<span class="dot" style="background:${b.color}"></span>`;
-    c.append(b.name + (b.locked ? " 🔒" : b.playable ? " 🎮" : ""));
+    c.append(b.name + (b.unlock ? (st.unlocked ? " ⭐" : " 🔒") : PG.isCleared(b.id) ? " ✓" : ""));
     c.addEventListener("click", () => select(b.id));
     chips.appendChild(c);
   });
@@ -165,12 +170,14 @@
     $("pNick").textContent = b.nickname;
     $("pSummary").textContent = b.summary;
     $("pNote").hidden = !b.tentative;
+    $("pNote").textContent = b.game === "endless" ? "📝 9호관 층 이름은 아직 임시예요" : "📝 아직 사진으로 확인하지 못한 임시 정보예요";
     $("pTip").hidden = !b.tip;
     $("pTip").textContent = b.tip ? `💡 ${b.tip}` : "";
     $("pUnknown").hidden = !(b.unknownFloor && b.unknownFloor.length);
     $("pUnknown").textContent = b.unknownFloor ? `🔍 ${b.unknownFloor.join(", ")}: 몇 층인지 확인 중이에요` : "";
     const up = aboveCount(b), down = underCount(b);
-    $("pFloors").textContent = b.locked ? "준비 중" : (down ? `지하 ${down} · ` : "") + `지상 ${up}층`;
+    const st = PG.status(b);
+    $("pFloors").textContent = b.game === "endless" ? "∞ 무한" : (down ? `지하 ${down} · ` : "") + `지상 ${up}층` + (PG.isCleared(b.id) ? " · ✓ 클리어" : "");
     $("pTags").innerHTML = "";
     b.tags.forEach((t) => { const li = document.createElement("li"); li.textContent = t; $("pTags").appendChild(li); });
 
@@ -195,8 +202,17 @@
     ups.forEach((f) => addFloor(f, false));
 
     const go = $("goBtn");
-    go.disabled = !b.playable;
-    $("goLabel").textContent = b.playable ? `${b.name} 쌓으러 가기` : "쌓기 게임 준비 중이에요";
+    go.disabled = !b.game || !st.unlocked;
+    if (!st.unlocked) {
+      const left = st.requires.filter((id) => !PG.isCleared(id)).map((id) => `${id}호관`);
+      $("goLabel").textContent = `잠겨 있어요 · ${st.done}/${st.need} 클리어`;
+      $("pUnknown").hidden = false;
+      $("pUnknown").textContent = `🔒 남은 곳: ${left.join(", ")}`;
+    } else if (b.game === "endless") {
+      $("goLabel").textContent = `${b.name} 무한 쌓기`;
+    } else {
+      $("goLabel").textContent = PG.isCleared(b.id) ? `${b.name} 다시 쌓기` : `${b.name} 쌓으러 가기`;
+    }
 
     history.replaceState(null, "", `#${b.id}`);
     if (window.innerWidth < 900) $("panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -213,12 +229,23 @@
 
   $("goBtn").addEventListener("click", () => {
     if (!current) return;
-    if (!current.playable) { toast(`🏗️ ${current.name} 쌓기 게임은 곧 열려요!`); return; }
-    location.href = `game.html#${encodeURIComponent(current.id)}`;
+    if (!current.game || !PG.status(current).unlocked) return;
+    // 미니게임 파일 주소가 적혀 있으면 그쪽으로, 아니면 공통 쌓기 게임으로
+    location.href = /\.html$/.test(current.game) ? current.game : `game.html#${encodeURIComponent(current.id)}`;
   });
 
   // 주소 끝에 #3 처럼 번호가 있으면 바로 선택
   // (hash)
   const fromHash = decodeURIComponent(location.hash.slice(1));
   if (fromHash) select(fromHash);
+})();
+
+/* 진행도 한 줄 표시 */
+(function () {
+  const nine = (window.DMU_BUILDINGS || []).find((b) => b.unlock);
+  if (!nine) return;
+  const st = window.DMU_PROGRESS.status(nine);
+  document.getElementById("progLine").textContent = st.unlocked
+    ? "⭐ 9호관이 열렸어요! 무한 쌓기로 학과 순위에 도전해 보세요"
+    : `🏁 ${st.done}/${st.need}호관 클리어 · 다 깨면 9호관 해방`;
 })();

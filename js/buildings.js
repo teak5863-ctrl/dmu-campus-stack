@@ -12,7 +12,11 @@
  *  - tentative: true면 아직 사진으로 확인하지 못한 임시 데이터
  *  - map: 캠퍼스 배치도에서 건물 모양 (가로 1200 x 세로 620 좌표계, 왼쪽 위가 0,0)
  *  - id: 주소(#1-lib)와 버튼에 쓰는 이름표, badge: 지도 핀에 보일 글자 (없으면 id)
- *  - playable: true면 쌓기 게임이 열려 있어요 (지금은 1호관만)
+ *  - game: 이 호관을 누르면 열리는 게임
+ *      "stack"   : 실제 층수만큼 쌓으면 클리어 (프로토타입용. 나중에 호관별 미니게임 주소로 바꾸면 돼요)
+ *      "endless" : 무한 쌓기 경쟁 (9호관)
+ *      예) game: "minigames/library.html"  ← 미니게임 파일을 만들면 이렇게 바꿔 끼우기
+ *  - unlock.requires: 이 호관들을 다 깨야 열려요 (9호관)
  *  - locked: true면 선택 화면에 "준비 중"으로만 보여요
  * 출처: 학교 홈페이지 캠퍼스맵 층 안내(기준) + 교내 층별 안내판·종합안내도 사진 (2026-12)
  *  홈페이지와 안내판이 다르면 홈페이지를 따랐고, 안내판에만 있는 정보는 뒤에 덧붙였어요.
@@ -21,7 +25,7 @@ window.DMU_BUILDINGS = [
   {
     id: 1,
     name: "1호관",
-    playable: true,
+    game: "stack",
     nickname: "대학본부",
     color: "#e0525b",
     summary: "총장실부터 학생서비스센터, 취업지원센터까지 학교 살림이 모인 정문 쪽 10층 건물이에요.",
@@ -51,6 +55,7 @@ window.DMU_BUILDINGS = [
     id: "1-lib",
     badge: "1",
     name: "1호관 도서관",
+    game: "stack",
     nickname: "도서관",
     color: "#2a9d8f",
     summary: "1호관 왼쪽 절반이 도서관이에요. 1층 D-Study는 누구나 자유롭게 공부할 수 있고, 5층 VR룸에선 eSports도 할 수 있어요.",
@@ -74,6 +79,7 @@ window.DMU_BUILDINGS = [
   {
     id: 2,
     name: "2호관",
+    game: "stack",
     nickname: "경영학부",
     color: "#d9789b",
     summary: "경영학부와 자유전공학과가 있고, 4·5층에서 3호관으로 건너갈 수 있어요.",
@@ -97,6 +103,7 @@ window.DMU_BUILDINGS = [
   {
     id: 3,
     name: "3호관",
+    game: "stack",
     nickname: "컴퓨터공학부 · 전기전자",
     color: "#c0443f",
     summary: "캠퍼스 한가운데 긴 건물! 총학생회와 보건실, 컴퓨터·전기전자 계열이 모여 있어요.",
@@ -116,6 +123,7 @@ window.DMU_BUILDINGS = [
   {
     id: 4,
     name: "4호관",
+    game: "stack",
     nickname: "기계 · 로봇 · 바이오",
     color: "#3f7a5c",
     summary: "기계공학부, 로봇자동화공학부, 생명화학·바이오융합공학과가 있는 세로로 긴 건물이에요.",
@@ -137,6 +145,7 @@ window.DMU_BUILDINGS = [
   {
     id: 5,
     name: "5호관",
+    game: "stack",
     nickname: "튜터링 카페 · 랩",
     color: "#5b8fb8",
     summary: "튜터링 카페와 PD Lab Star, 지하 메이커 실습실이 있는 아담한 건물이에요.",
@@ -155,6 +164,7 @@ window.DMU_BUILDINGS = [
   {
     id: 6,
     name: "6호관",
+    game: "stack",
     nickname: "디자인 · 미디어 · 마이스터대",
     color: "#2c3e6b",
     summary: "디자인 실습실, 갤러리, 대강당 관람석, 피트니스센터까지! 지하가 깊은 건물이에요.",
@@ -177,6 +187,7 @@ window.DMU_BUILDINGS = [
   {
     id: 7,
     name: "7호관",
+    game: "stack",
     nickname: "건축 · 실내건축 · 시각디자인",
     color: "#6b4f3a",
     summary: "건축과, 실내건축디자인과, 시각디자인과가 모형 만들고 설계하는 건물이에요.",
@@ -197,6 +208,7 @@ window.DMU_BUILDINGS = [
   {
     id: 8,
     name: "8호관",
+    game: "stack",
     nickname: "대강당 · 편의시설",
     color: "#4a3f5c",
     summary: "밥 먹고, 책 사고, 은행 가는 곳! 구내식당과 편의점, 카페가 다 여기 있어요.",
@@ -215,12 +227,34 @@ window.DMU_BUILDINGS = [
   {
     id: 9,
     name: "9호관",
-    nickname: "기숙사 · 특별활동 공간",
-    color: "#8a8f98",
-    summary: "기숙사와 특별활동 공간이에요. 층 정보를 모으는 중이라 곧 열려요!",
-    tags: ["기숙사", "특별활동 공간"],
-    locked: true,
-    map: null,
-    floors: []
+    nickname: "기숙사 · 특별활동 공간 (히든 스테이지)",
+    color: "#7b5cd6",
+    summary: "1~8호관 게임을 모두 깬 사람만 들어올 수 있는 히든 스테이지! 끝없이 쌓아서 학과 순위에 도전해요.",
+    tags: ["무한 쌓기", "개인 순위", "학과 순위", "기숙사"],
+    game: "endless",
+    hidden: true,
+    unlock: { requires: ["1", "2", "3", "4", "5", "6", "7", "8"] },
+    map: {
+      // 홈페이지 캠퍼스맵의 학생기숙사 자리 (캠퍼스 왼쪽 아래 바깥)
+      shape: [[-18,488],[42,474],[52,512],[-8,526]],
+      label: [17, 500]
+    },
+    // 9호관 실제 층 정보를 아직 못 받아서 임시 이름이에요. 실제 정보가 오면 바꿔 주세요.
+    tentative: true,
+    floors: [
+      { label: "1F", rooms: ["기숙사 로비"] },
+      { label: "2F", rooms: ["특별활동 공간"] },
+      { label: "3F", rooms: ["세탁실"] },
+      { label: "4F", rooms: ["공용 라운지"] },
+      { label: "5F", rooms: ["스터디룸"] }
+    ],
+    // 실제 층을 넘어가면 이 이름들을 돌아가며 써요 (무한 모드)
+    endlessNames: [
+      "룸메이트 층", "야식 배달 층", "새벽 과제 층", "시험기간 층", "동아리 연습 층",
+      "축제 준비 층", "MT 짐 싸는 층", "전공책 쌓인 층", "팀플 회의 층", "알람 다섯 개 층",
+      "택배 기다리는 층", "졸업작품 층", "취업 성공 층", "주말 늦잠 층", "라면 끓이는 층"
+    ],
+    // 이 층에 도착하면 특별한 이름이 떠요
+    milestoneNames: { 15: "구름 위 기숙사", 25: "비행기랑 눈 마주치는 층", 40: "별 보이는 층", 60: "성층권 기숙사", 100: "달 기숙사" }
   }
 ];

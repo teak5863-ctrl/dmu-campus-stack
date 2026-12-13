@@ -175,3 +175,7 @@ h1 span {
 .tip { margin: 0 0 10px; font-size: 14px; line-height: 1.5; background: #e6f6ea; color: #24613a; padding: 9px 11px; border-radius: 10px; word-break: keep-all; }
 .unknown { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
 .pin .pin-sub { font-size: 20px; }
+.bldg.locked-b { filter: grayscale(1) brightness(1.1); }
+#campus.has-selection .bldg.locked-b:not(.selected) { filter: grayscale(1) brightness(1.1) opacity(.6); }
+.progress-line { margin: 8px auto 0; display: inline-block; font-size: 13px; font-weight: 800; background: #ffffffcc; padding: 6px 12px; border-radius: 999px; }
+.progress-line:empty { display: none; }

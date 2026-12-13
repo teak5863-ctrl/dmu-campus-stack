@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>DMU 캠퍼스 쌓기 · 게임</title>
-  <meta name="claude:search" content="대학 건물을 한 층씩 쌓는 타워 스태킹 웹게임이에요. 좌우로 움직이는 층을 타이밍 맞춰 눌러 떨어뜨리고, 쌓을 때마다 그 층에 있는 시설 카드가 나와요. 블록 쌓기, 스태커 장르예요." />
+  <meta name="claude:search" content="대학 건물을 한 층씩 쌓는 타워 스태킹 웹게임이에요. 좌우로 움직이는 층을 타이밍 맞춰 눌러 떨어뜨리고, 위에 층 이름이 떠요. 히든 스테이지는 무한 쌓기와 개인·학과 순위표가 있어요. 블록 쌓기, 스태커 장르예요." />
   <link rel="stylesheet" href="css/game.css" />
 </head>
 <body>
@@ -12,65 +12,101 @@
     <canvas id="cv"></canvas>
 
     <header class="hud">
-      <a class="back" href="index.html" aria-label="호관 선택으로 돌아가기">←</a>
-      <div class="hud-title"><span class="dot" id="hudDot"></span><b id="hudName">1호관</b></div>
-      <div class="hud-score"><small>점수</small><b id="hudScore">0</b></div>
-      <button class="mute" id="muteBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+      <a class="icon-btn" href="index.html" aria-label="캠퍼스 지도로 돌아가기">←</a>
+      <div class="timebar" aria-hidden="true"><i id="timeFill"></i></div>
+      <button class="icon-btn" id="muteBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
     </header>
 
-    <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
-
-    <div class="floor-card" id="floorCard" hidden>
-      <span class="fc-label" id="fcLabel">1F</span>
-      <div class="fc-body">
-        <p class="fc-title" id="fcTitle">1층에는…</p>
-        <ul class="fc-rooms" id="fcRooms"></ul>
-      </div>
+    <div class="floor-hud" id="floorHud" aria-live="polite">
+      <b id="floorNum">0F</b>
+      <span id="floorName"></span>
     </div>
-
-    <div class="combo" id="combo"></div>
+    <div class="score-hud"><small>점수</small><b id="hudScore">0</b></div>
+    <div class="judge" id="judge"></div>
+    <div class="banner" id="banner"></div>
+    <p class="tap-hint" id="tapHint" hidden>화면을 탭하거나 스페이스바!</p>
 
     <!-- 시작 화면 -->
     <section class="overlay" id="startView">
       <div class="sheet">
-        <span class="big-badge" id="startBadge">1</span>
-        <h1 id="startName">1호관</h1>
-        <p class="sub" id="startNick">대학본부</p>
-        <ol class="how">
-          <li>층이 좌우로 움직여요</li>
-          <li><b>화면을 탭</b>하거나 <b>스페이스바</b>를 누르면 떨어져요</li>
-          <li>아래층과 겹친 만큼만 남아요. 딱 맞추면 <b>PERFECT!</b></li>
-          <li>한 층 쌓을 때마다 그 층에 뭐가 있는지 알려줘요</li>
-        </ol>
-        <button class="btn primary" id="startBtn" type="button">🏗️ 쌓기 시작</button>
+        <span class="big-badge" id="startBadge">9</span>
+        <h1 id="startName">9호관</h1>
+        <p class="sub" id="startSub"></p>
+        <p class="best" id="startBest" hidden></p>
+        <div class="stack-btns">
+          <button class="btn primary" id="startBtn" type="button">시작하기</button>
+          <button class="btn" id="rankBtn" type="button" hidden>🏆 순위표</button>
+          <a class="btn" href="index.html">캠퍼스 지도</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 잠김 -->
+    <section class="overlay" id="lockedView" hidden>
+      <div class="sheet">
+        <p class="result-emoji">🔒</p>
+        <h2>아직 잠겨 있어요</h2>
+        <p class="sub" id="lockedSub"></p>
+        <a class="btn primary" href="index.html">캠퍼스 지도로</a>
       </div>
     </section>
 
     <!-- 결과 화면 -->
-    <section class="overlay" id="resultView" hidden>
+    <section class="overlay bottom" id="resultView" hidden>
       <div class="sheet">
         <p class="result-emoji" id="resEmoji">🎉</p>
         <h2 id="resTitle">완공!</h2>
         <p class="sub" id="resSub"></p>
         <div class="stats">
+          <div><small>층수</small><b id="resFloors">0</b></div>
           <div><small>점수</small><b id="resScore">0</b></div>
-          <div><small>쌓은 층</small><b id="resFloors">0</b></div>
-          <div><small>정확도</small><b id="resAcc">0%</b></div>
           <div><small>PERFECT</small><b id="resPerfect">0</b></div>
+          <div><small>최고 콤보</small><b id="resCombo">0</b></div>
         </div>
-        <details class="recap" open>
-          <summary>오늘 배운 층</summary>
+
+        <form class="record" id="recordForm" hidden>
+          <p class="form-title">🏆 순위표에 기록 남기기</p>
+          <label>닉네임<input id="fNick" maxlength="10" required autocomplete="nickname" placeholder="예: 쌓기장인" /></label>
+          <div class="two">
+            <label>학과<select id="fDept" required></select></label>
+            <label>학번<select id="fYear" required></select></label>
+          </div>
+          <button class="btn primary" type="submit">기록하기</button>
+          <p class="fine" id="lbNotice"></p>
+        </form>
+        <p class="rank-result" id="rankResult" hidden></p>
+
+        <details class="recap" id="recapBox">
+          <summary>이번에 지나온 층</summary>
           <ul id="recap"></ul>
         </details>
         <div class="row">
-          <button class="btn primary" id="retryBtn" type="button">다시 쌓기</button>
-          <a class="btn" href="index.html">호관 고르기</a>
+          <button class="btn primary" id="retryBtn" type="button">다시 하기</button>
+          <button class="btn" id="rankBtn2" type="button" hidden>순위표</button>
+          <a class="btn" href="index.html">지도</a>
         </div>
+      </div>
+    </section>
+
+    <!-- 순위표 -->
+    <section class="overlay" id="rankView" hidden>
+      <div class="sheet">
+        <h2>🏆 9호관 순위표</h2>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="tab on" data-tab="players">개인</button>
+          <button type="button" role="tab" class="tab" data-tab="depts">학과</button>
+        </div>
+        <ol class="board" id="board"></ol>
+        <p class="fine" id="boardNotice"></p>
+        <button class="btn" id="rankClose" type="button">닫기</button>
       </div>
     </section>
   </div>
 
   <script src="js/buildings.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/departments.js"></script>
+  <script src="js/leaderboard.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
