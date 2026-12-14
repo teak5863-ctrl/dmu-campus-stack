@@ -23,7 +23,7 @@
 
   MG.setup({
     id: "4", name: "로봇 길찾기 코딩", time: 150, scoreLabel: "스테이지",
-    how: ["아래 명령 카드(← → ↑ ↓)를 순서대로 눌러 프로그램을 짜요", "↑ ↓ 는 🪜 계단 칸에서만 층을 오르내릴 수 있어요", "▶ 실행을 누르면 로봇이 그대로 움직여요. 노란 칸에 도착하면 성공! (3스테이지)"],
+    how: ["화면 맨 아래 명령 카드(← → ↑ ↓)를 순서대로 눌러 프로그램을 짜요. PC에선 키보드 방향키로 넣어도 돼요", "↑ ↓ 는 🪜 계단 칸에서만 층을 오르내릴 수 있어요", "▶ 실행(또는 Enter)을 누르면 로봇이 그대로 움직여요. 노란 칸에 도착하면 성공! (3스테이지)"],
     learnHint: "명령을 순서대로 짜서 로봇을 움직이는 게 바로 프로그래밍의 기초예요. 4호관 2층 기계·로봇, 3층 생명화학·바이오, 6층 C.I Lab도 알게 돼요.",
     start(ctx) {
       const { area, h } = ctx;
@@ -43,14 +43,31 @@
       });
       const bot = h("div", "rb-bot", "🤖"); bld.appendChild(bot);
       const prog = h("div", "rb-prog");
+      const padBox = h("div", "rb-padbox");
+      padBox.appendChild(h("p", "rb-padtitle", "👇 명령 카드를 눌러서 넣어요 · 키보드 방향키도 돼요"));
       const pad = h("div", "rb-pad");
-      wrap.append(mission, bld, prog, pad); area.appendChild(wrap);
+      padBox.appendChild(pad);
+      wrap.append(mission, bld, prog, padBox); area.appendChild(wrap);
 
       let st = 0, pos, program = [], running = false;
-      const mk = (label, fn, cls) => { const b = h("button", cls || "", label); b.type = "button"; b.addEventListener("click", fn); pad.appendChild(b); return b; };
-      ["L", "R", "U", "D"].forEach((k) => mk(ICON[k], () => add(k)));
-      mk("⌫", () => { if (!running) { program.pop(); drawProg(); } });
-      const runBtn = mk("▶", run, "run"); runBtn.setAttribute("aria-label", "실행");
+      const mk = (label, sub, fn, cls) => {
+        const b = h("button", cls || "cmd"); b.type = "button";
+        b.append(h("b", null, label), h("small", null, sub));
+        b.setAttribute("aria-label", sub); b.addEventListener("click", fn); pad.appendChild(b); return b;
+      };
+      const SUB = { L: "왼쪽", R: "오른쪽", U: "계단 위", D: "계단 아래" };
+      ["L", "R", "U", "D"].forEach((k) => mk(ICON[k], SUB[k], () => add(k)));
+      const del = () => { if (!running) { program.pop(); drawProg(); } };
+      mk("⌫", "지우기", del, "del");
+      mk("▶", "실행", run, "run");
+      // 키보드: 방향키 = 명령 넣기, Backspace = 지우기, Enter/스페이스 = 실행
+      const KEY = { ArrowLeft: "L", ArrowRight: "R", ArrowUp: "U", ArrowDown: "D" };
+      window.addEventListener("keydown", (e) => {
+        if (!ctx.running) return;
+        if (KEY[e.key]) { e.preventDefault(); add(KEY[e.key]); }
+        else if (e.key === "Backspace") { e.preventDefault(); del(); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(); }
+      });
 
       function place() {
         const cell = cells[`${FLOORS[pos[0]]}|${pos[1]}`];
