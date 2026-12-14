@@ -48,6 +48,7 @@
         <main class="mg-area"></main>
         <div class="mg-toast" role="status"></div>
         <section class="mg-over mg-intro"><div class="mg-sheet"></div></section>
+        <div class="mg-count" hidden></div>
         <section class="mg-over mg-result" hidden><div class="mg-sheet"></div></section>`;
       $(".mg-title", root).append(document.createTextNode(B.name), h("small", null, opt.name));
       $(".mg-score small", root).textContent = opt.scoreLabel || "점수";
@@ -62,7 +63,7 @@
       const how = h("ol", "mg-how"); opt.how.forEach((t) => how.appendChild(h("li", null, t))); intro.appendChild(how);
       if (opt.learnHint) intro.appendChild(h("p", "mg-learn", `🎓 ${opt.learnHint}`));
       if (PG && PG.isCleared(B.id)) intro.appendChild(h("p", "mg-next", "✅ 이미 클리어한 호관이에요. 연습 삼아 다시 해 봐요!"));
-      const startBtn = h("button", "mg-btn primary", "시작하기"); startBtn.type = "button";
+      const startBtn = h("button", "mg-btn primary mg-start", "▶ START"); startBtn.type = "button";
       intro.appendChild(startBtn);
 
       const area = $(".mg-area", root), bar = $(".mg-bar i", root), scoreEl = $(".mg-score span", root), toastEl = $(".mg-toast", root);
@@ -98,15 +99,34 @@
         if (ctx.running) raf = requestAnimationFrame(loop);
       }
 
+      // START 버튼 → 게임 화면 준비 → 3·2·1 → 시작
+      let counting = false;
       function start() {
+        if (counting) return;
+        counting = true;
         cancelAnimationFrame(raf);
         ticks = []; area.innerHTML = ""; ctx.score = 0; scoreEl.textContent = "0"; ctx.timeLeft = opt.time || 0;
         bar.style.transform = "scaleX(1)"; bar.className = "";
         $(".mg-intro", root).hidden = true; $(".mg-result", root).hidden = true;
-        ctx.running = true;
+        ctx.running = false;
         opt.start(ctx);
-        last = performance.now(); raf = requestAnimationFrame(loop);
+        const cd = $(".mg-count", root);
+        const steps = ["3", "2", "1", "START!"];
+        let i = 0;
+        const show = () => {
+          cd.hidden = false; cd.textContent = steps[i];
+          cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop");
+          sfx.beep(i < 3 ? 520 : 880, i < 3 ? 0.1 : 0.2, "triangle", 0.14);
+          i++;
+          if (i < steps.length) setTimeout(show, 600);
+          else setTimeout(() => {
+            cd.hidden = true; counting = false;
+            ctx.running = true; last = performance.now(); raf = requestAnimationFrame(loop);
+          }, 450);
+        };
+        show();
       }
+      function showIntro() { $(".mg-result", root).hidden = true; $(".mg-intro", root).hidden = false; startBtn.focus(); }
 
       function finish(win, msg) {
         if (!ctx.running) return;
@@ -134,7 +154,7 @@
           s.appendChild(ul);
         }
         const row = h("div", "mg-row");
-        const again = h("button", "mg-btn primary", win ? "한 번 더" : "다시 하기"); again.type = "button"; again.addEventListener("click", start);
+        const again = h("button", "mg-btn primary", win ? "한 번 더" : "다시 하기"); again.type = "button"; again.addEventListener("click", showIntro);
         const map = h("a", "mg-btn", "캠퍼스 지도"); map.href = `../index.html#${B.id}`;
         row.append(again, map); s.appendChild(row);
         $(".mg-result", root).hidden = false;

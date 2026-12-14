@@ -546,14 +546,31 @@
   });
 
   /* ---------- 시작 ---------- */
+  // START 버튼 → 3·2·1 → 시작
+  let counting = false;
   function start() {
+    if (counting) return;
+    counting = true;
     newGame();
     ["startView", "resultView", "rankView"].forEach((id) => { $(id).hidden = true; });
-    state.phase = "play";
-    $("tapHint").hidden = false;
-    beep(440, 0.08, "triangle", 0.1);
-    spawn();
+    const cd = $("countdown"), steps = ["3", "2", "1", "START!"];
+    let i = 0;
+    const show = () => {
+      cd.hidden = false; cd.textContent = steps[i];
+      cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop");
+      beep(i < 3 ? 520 : 880, i < 3 ? 0.1 : 0.2, "triangle", 0.14);
+      i++;
+      if (i < steps.length) setTimeout(show, 600);
+      else setTimeout(() => {
+        cd.hidden = true; counting = false;
+        state.phase = "play";
+        $("tapHint").hidden = false;
+        spawn();
+      }, 450);
+    };
+    show();
   }
+  function showStart() { ["resultView", "rankView"].forEach((id) => { $(id).hidden = true; }); $("startView").hidden = false; }
   $("stage").addEventListener("pointerdown", (e) => {
     if (e.target.closest("button, a, input, select, label, .overlay")) return;
     e.preventDefault();
@@ -564,11 +581,11 @@
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
       if (state.phase === "play") drop();
-      else if (!$("startView").hidden) start();
+      else if (!$("startView").hidden && $("rankView").hidden) start();
     }
   });
   $("startBtn").addEventListener("click", start);
-  $("retryBtn").addEventListener("click", start);
+  $("retryBtn").addEventListener("click", showStart);
 
   // 시작 화면 채우기
   $("startBadge").textContent = B.badge || B.id;

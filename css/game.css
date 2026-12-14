@@ -105,3 +105,9 @@ h1, h2 { margin: 10px 0 4px; font-size: 28px; font-weight: 900; letter-spacing: 
 .board .empty { display: block; text-align: center; color: var(--soft); background: none; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.countdown { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none;
+  font-size: clamp(64px, 22vw, 120px); font-weight: 900; color: #fff; text-shadow: 0 5px 0 var(--c), 0 0 30px #1d243366; }
+.countdown[hidden] { display: none; }
+.countdown.pop { animation: countPop .55s cubic-bezier(.3,1.5,.5,1); }
+@keyframes countPop { from { transform: scale(.4); opacity: 0; } }
+.btn.start { font-size: 20px; letter-spacing: .04em; min-height: 56px; }
