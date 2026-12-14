@@ -211,7 +211,8 @@
     } else if (b.game === "endless") {
       $("goLabel").textContent = `${b.name} 무한 쌓기`;
     } else {
-      $("goLabel").textContent = PG.isCleared(b.id) ? `${b.name} 다시 쌓기` : `${b.name} 쌓으러 가기`;
+      const what = b.gameName ? `🎮 ${b.gameName}` : `${b.name} 쌓기`;
+      $("goLabel").textContent = PG.isCleared(b.id) ? `${what} 다시 하기` : `${what} 하러 가기`;
     }
 
     history.replaceState(null, "", `#${b.id}`);

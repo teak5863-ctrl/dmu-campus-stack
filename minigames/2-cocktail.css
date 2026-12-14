@@ -1,0 +1,17 @@
+.ck-wrap { flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }
+.ck-order { background: #fff; border-radius: 16px; padding: 10px 14px; box-shadow: 0 4px 14px #1d24331f; display: flex; gap: 10px; align-items: center; }
+.ck-order .tag { flex: none; background: var(--c); color: #fff; font-weight: 900; border-radius: 10px; padding: 6px 8px; font-size: 14px; }
+.ck-order p { margin: 0; font-weight: 800; font-size: 14px; line-height: 1.4; word-break: keep-all; }
+.ck-order small { display: block; color: var(--soft); font-weight: 700; }
+.ck-bar { position: relative; display: grid; place-items: end center; min-height: 0; }
+.ck-glass { position: relative; width: min(52vw, 190px); height: 100%; max-height: 330px; min-height: 220px; border: 5px solid #ffffffee; border-top: 0;
+  border-radius: 0 0 34px 34px; background: #ffffff55; overflow: hidden; box-shadow: 0 10px 24px #1d243322, inset 0 0 0 2px #c9d0db; }
+.ck-layer { position: absolute; left: 0; right: 0; bottom: 0; }
+.ck-line { position: absolute; left: -4px; right: -4px; height: 0; border-top: 3px dashed #1d2433aa; }
+.ck-line span { position: absolute; right: 6px; top: -22px; font-size: 12px; font-weight: 900; background: #fff; border-radius: 6px; padding: 1px 6px; }
+.ck-tap { position: absolute; top: 0; left: 50%; translate: -50% 0; width: 18px; height: 40px; background: #8a94a6; border-radius: 0 0 6px 6px; }
+.ck-stream { position: absolute; top: 40px; left: 50%; translate: -50% 0; width: 10px; bottom: 0; border-radius: 6px; opacity: 0; }
+.ck-stream.on { opacity: 1; }
+.ck-hold { min-height: 64px; font-size: 18px; touch-action: none; }
+.ck-hold.pressing { transform: translateY(3px); box-shadow: none; }
+.ck-hearts { text-align: center; font-size: 18px; letter-spacing: 4px; }

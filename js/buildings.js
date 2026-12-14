@@ -13,9 +13,10 @@
  *  - map: 캠퍼스 배치도에서 건물 모양 (가로 1200 x 세로 620 좌표계, 왼쪽 위가 0,0)
  *  - id: 주소(#1-lib)와 버튼에 쓰는 이름표, badge: 지도 핀에 보일 글자 (없으면 id)
  *  - game: 이 호관을 누르면 열리는 게임
- *      "stack"   : 실제 층수만큼 쌓으면 클리어 (프로토타입용. 나중에 호관별 미니게임 주소로 바꾸면 돼요)
+ *      "minigames/xxx.html" : 호관별 미니게임 (1~8호관). 깨면 그 호관 클리어 ✓
+ *      "stack"   : 실제 층수만큼 쌓으면 클리어하는 쌓기 게임 (지금은 도서관)
  *      "endless" : 무한 쌓기 경쟁 (9호관)
- *      예) game: "minigames/library.html"  ← 미니게임 파일을 만들면 이렇게 바꿔 끼우기
+ *  - gameName: 버튼에 보일 미니게임 이름
  *  - unlock.requires: 이 호관들을 다 깨야 열려요 (9호관)
  *  - locked: true면 선택 화면에 "준비 중"으로만 보여요
  * 출처: 학교 홈페이지 캠퍼스맵 층 안내(기준) + 교내 층별 안내판·종합안내도 사진 (2026-12)
@@ -25,7 +26,8 @@ window.DMU_BUILDINGS = [
   {
     id: 1,
     name: "1호관",
-    game: "stack",
+    game: "minigames/1-elevator.html",
+    gameName: "민원 엘리베이터",
     nickname: "대학본부",
     color: "#e0525b",
     summary: "총장실부터 학생서비스센터, 취업지원센터까지 학교 살림이 모인 정문 쪽 10층 건물이에요.",
@@ -79,7 +81,8 @@ window.DMU_BUILDINGS = [
   {
     id: 2,
     name: "2호관",
-    game: "stack",
+    game: "minigames/2-cocktail.html",
+    gameName: "칵테일 실습실",
     nickname: "경영학부",
     color: "#d9789b",
     summary: "경영학부와 자유전공학과가 있고, 4·5층에서 3호관으로 건너갈 수 있어요.",
@@ -103,7 +106,8 @@ window.DMU_BUILDINGS = [
   {
     id: 3,
     name: "3호관",
-    game: "stack",
+    game: "minigames/3-circuit.html",
+    gameName: "회로 이어 붙이기",
     nickname: "컴퓨터공학부 · 전기전자",
     color: "#c0443f",
     summary: "캠퍼스 한가운데 긴 건물! 총학생회와 보건실, 컴퓨터·전기전자 계열이 모여 있어요.",
@@ -123,7 +127,8 @@ window.DMU_BUILDINGS = [
   {
     id: 4,
     name: "4호관",
-    game: "stack",
+    game: "minigames/4-robot.html",
+    gameName: "로봇 길찾기 코딩",
     nickname: "기계 · 로봇 · 바이오",
     color: "#3f7a5c",
     summary: "기계공학부, 로봇자동화공학부, 생명화학·바이오융합공학과가 있는 세로로 긴 건물이에요.",
@@ -145,7 +150,8 @@ window.DMU_BUILDINGS = [
   {
     id: 5,
     name: "5호관",
-    game: "stack",
+    game: "minigames/5-cards.html",
+    gameName: "튜터링 카드 짝맞추기",
     nickname: "튜터링 카페 · 랩",
     color: "#5b8fb8",
     summary: "튜터링 카페와 PD Lab Star, 지하 메이커 실습실이 있는 아담한 건물이에요.",
@@ -164,7 +170,8 @@ window.DMU_BUILDINGS = [
   {
     id: 6,
     name: "6호관",
-    game: "stack",
+    game: "minigames/6-dive.html",
+    gameName: "지하 B3 다이빙",
     nickname: "디자인 · 미디어 · 마이스터대",
     color: "#2c3e6b",
     summary: "디자인 실습실, 갤러리, 대강당 관람석, 피트니스센터까지! 지하가 깊은 건물이에요.",
@@ -187,7 +194,8 @@ window.DMU_BUILDINGS = [
   {
     id: 7,
     name: "7호관",
-    game: "stack",
+    game: "minigames/7-blueprint.html",
+    gameName: "도면 완성하기",
     nickname: "건축 · 실내건축 · 시각디자인",
     color: "#6b4f3a",
     summary: "건축과, 실내건축디자인과, 시각디자인과가 모형 만들고 설계하는 건물이에요.",
@@ -208,7 +216,8 @@ window.DMU_BUILDINGS = [
   {
     id: 8,
     name: "8호관",
-    game: "stack",
+    game: "minigames/8-errand.html",
+    gameName: "공강 30분 심부름",
     nickname: "대강당 · 편의시설",
     color: "#4a3f5c",
     summary: "밥 먹고, 책 사고, 은행 가는 곳! 구내식당과 편의점, 카페가 다 여기 있어요.",
