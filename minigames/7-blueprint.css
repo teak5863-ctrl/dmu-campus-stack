@@ -4,7 +4,7 @@
 .bp-row { display: grid; grid-template-columns: 40px 1fr 1fr; gap: 4px; min-height: 0; border-radius: 10px; transition: background .2s; }
 .bp-row.hover { background: #ffffff33; }
 .bp-row .lab { display: grid; place-items: center; color: #cfe3ff; font-weight: 900; font-size: 14px; border: 2px solid #cfe3ff66; border-radius: 8px; }
-.bp-slot { display: grid; place-items: center; border: 2px dashed #cfe3ff88; border-radius: 8px; color: #cfe3ff99; font-size: 12px; font-weight: 800; text-align: center; padding: 2px; word-break: keep-all; line-height: 1.2; }
+.bp-slot { display: grid; place-items: center; border: 2px dashed #cfe3ffcc; border-radius: 8px; color: #e8f2ff; font-size: 12px; font-weight: 800; text-align: center; padding: 2px; word-break: keep-all; line-height: 1.2; }
 .bp-slot.fill { border-style: solid; background: #fff; color: var(--ink); border-color: #fff; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }
 .bp-tip { margin: 0; text-align: center; font-size: 13px; font-weight: 800; color: var(--soft); }
 .bp-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-height: 64px; }

@@ -4,7 +4,7 @@
 .kt-face { font-size: 38px; line-height: 1; flex: none; }
 .kt-say { flex: 1; font-size: 14px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
 .kt-say small { display: block; color: var(--soft); font-weight: 700; font-size: 12px; }
-.kt-tag { flex: none; background: var(--c); color: #fff; font-weight: 900; border-radius: 10px; padding: 4px 8px; font-size: 13px; }
+.kt-tag { flex: none; background: var(--cd); color: #fff; font-weight: 900; border-radius: 10px; padding: 4px 8px; font-size: 13px; }
 /* 레시피 카드 */
 .kt-recipe { display: flex; gap: 8px; align-items: center; background: #fffbe6; border-radius: 14px; padding: 6px 10px; font-size: 12px; font-weight: 800; line-height: 1.45; }
 .kt-recipe p { flex: 1; margin: 0; word-break: keep-all; }
@@ -16,7 +16,7 @@
 .kt-glass.rocks { width: 116px; height: 106px; border-radius: 0 0 16px 16px; }
 .kt-glass.mug { width: 100px; height: 116px; border-radius: 0 0 18px 18px; background: #ffffffaa; }
 .kt-glass.mug::after { content: ""; position: absolute; right: -26px; top: 18%; width: 22px; height: 44%; border: 5px solid #ffffffee; border-left: 0; border-radius: 0 16px 16px 0; }
-.kt-glass.none { width: 90px; height: 120px; border: 3px dashed #ffffff99; background: none; box-shadow: none; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 12px; text-align: center; }
+.kt-glass.none { width: 90px; height: 120px; border: 3px dashed #8a94a6; background: #ffffffaa; box-shadow: none; display: grid; place-items: center; color: var(--ink); font-weight: 800; font-size: 12px; text-align: center; }
 .kt-liq { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .kt-layer { position: absolute; left: 0; right: 0; transition: background .4s; }
 .kt-tick { position: absolute; left: -12px; width: 14px; border-top: 2px solid #5a4a5e; }
@@ -30,7 +30,7 @@
 /* 작업대 */
 .kt-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .kt-tabs button { border: 0; border-radius: 10px; padding: 7px 2px; font: inherit; font-weight: 900; font-size: 12px; background: #eef2f7; color: var(--soft); cursor: pointer; min-height: 40px; }
-.kt-tabs button.on { background: var(--c); color: #fff; }
+.kt-tabs button.on { background: var(--cd); color: #fff; }
 .kt-tabs button.ok::after { content: " ✓"; }
 .kt-panel { min-height: 118px; background: #fff; border-radius: 14px; padding: 8px; box-shadow: inset 0 0 0 2px #eef2f7; display: grid; gap: 6px; align-content: start; }
 .kt-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

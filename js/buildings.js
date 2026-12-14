@@ -150,8 +150,8 @@ window.DMU_BUILDINGS = [
   {
     id: 5,
     name: "5호관",
-    game: "minigames/5-cards.html",
-    gameName: "튜터링 카드 짝맞추기",
+    game: "minigames/5-errand.html",
+    gameName: "공강 30분 심부름",
     nickname: "튜터링 카페 · 랩",
     color: "#5b8fb8",
     summary: "튜터링 카페와 PD Lab Star, 지하 메이커 실습실이 있는 아담한 건물이에요.",
@@ -216,8 +216,8 @@ window.DMU_BUILDINGS = [
   {
     id: 8,
     name: "8호관",
-    game: "minigames/8-errand.html",
-    gameName: "공강 30분 심부름",
+    game: "minigames/8-cards.html",
+    gameName: "편의시설 카드 짝맞추기",
     nickname: "대강당 · 편의시설",
     color: "#4a3f5c",
     summary: "밥 먹고, 책 사고, 은행 가는 곳! 구내식당과 편의점, 카페가 다 여기 있어요.",
