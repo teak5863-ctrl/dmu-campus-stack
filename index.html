@@ -55,7 +55,13 @@
     </section>
 
     <footer class="foot">
-      <p class="save-note">💾 클리어 기록은 <b>이 기기 · 이 브라우저</b>에만 저장돼요. 다른 기기나 시크릿 모드로 들어오거나 브라우저 기록을 지우면 1~8호관을 처음부터 다시 깨야 해요.</p>
+      <div class="sync-box" id="syncBox" hidden>
+        <p>🔁 <b>이어하기 코드</b> <code id="syncCode">--------</code> <button type="button" id="syncCopy">복사</button></p>
+        <p class="sync-sub">다른 기기에서 아래 칸에 이 코드를 넣으면 클리어 기록을 이어서 할 수 있어요. 코드는 나만 알고 있기!</p>
+        <form id="syncForm"><input id="syncIn" maxlength="9" placeholder="다른 기기의 코드 8글자" autocomplete="off" autocapitalize="characters" /><button type="submit">불러오기</button></form>
+        <p class="sync-msg" id="syncMsg" aria-live="polite"></p>
+      </div>
+      <p class="save-note" id="saveNote">💾 클리어 기록은 <b>이 기기 · 이 브라우저</b>에만 저장돼요. 다른 기기나 시크릿 모드로 들어오거나 브라우저 기록을 지우면 1~8호관을 처음부터 다시 깨야 해요.</p>
       <p>2026 동양미래대학교 바이브 코딩 웹 콘텐츠 공모전 출품작 · 그래픽은 모두 직접 그린 도형이에요</p>
     </footer>
   </main>
@@ -63,6 +69,8 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/buildings.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/online.js"></script>
   <script src="js/progress.js"></script>
   <script src="js/select.js"></script>
 </body>

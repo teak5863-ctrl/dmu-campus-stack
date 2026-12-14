@@ -1,7 +1,7 @@
 /* 9호관 무한 쌓기 순위표
- * 지금은 "이 기기(브라우저)"에만 저장하는 로컬 버전이에요.
- * 나중에 학교 전체 순위를 만들 때는 아래 local 객체와 똑같은 함수(submit, players, depts)를 가진
- * 온라인 버전(Firebase / Supabase 무료 플랜 등)을 만들어서 DMU_LB.backend 만 바꿔 끼우면 돼요.
+ * - js/config.js 에 Supabase 값이 없으면: 이 기기(브라우저)에만 저장하는 로컬 버전
+ * - 값이 있으면: Supabase 무료 플랜 서버에 저장해서 학교 전체 순위를 보여줘요 (supabase/setup.sql 참고)
+ *   서버에 연결이 안 되면 그 순간만 로컬로 대신 저장해요.
  * 저장하는 정보: 닉네임, 학과, 입학년도(예: 26학번), 층수, 점수, 시간. (학번 전체는 저장하지 않아요)
  */
 (function () {
@@ -45,8 +45,29 @@
     },
   };
 
+  const O = window.DMU_ONLINE;
+  const online = {
+    name: "online",
+    async submit(rec) {
+      try {
+        return await O.rpc("submit_score", { p_nick: rec.nick, p_dept: rec.dept, p_year: rec.year, p_floors: rec.floors, p_score: rec.score });
+      } catch (e) {
+        window.DMU_LB.backend = local; // 서버가 안 되면 이번엔 로컬로
+        return local.submit(rec);
+      }
+    },
+    async players(limit = 50) {
+      try { return (await O.rpc("top_players", { p_limit: limit })).map((r) => ({ ...r, at: Date.parse(r.at) })); }
+      catch (e) { window.DMU_LB.backend = local; return local.players(limit); }
+    },
+    async depts() {
+      try { return (await O.rpc("top_depts", {})).map((d) => ({ ...d, floors: +d.floors, players: +d.players })); }
+      catch (e) { window.DMU_LB.backend = local; return local.depts(); }
+    },
+  };
+
   window.DMU_LB = {
-    backend: local,
+    backend: O && O.enabled ? online : local,
     submit: (rec) => window.DMU_LB.backend.submit(rec),
     players: (n) => window.DMU_LB.backend.players(n),
     depts: () => window.DMU_LB.backend.depts(),

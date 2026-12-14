@@ -250,3 +250,29 @@
     ? "⭐ 9호관이 열렸어요! 무한 쌓기로 학과 순위에 도전해 보세요"
     : `🏁 ${st.done}/${st.need}호관 클리어 · 다 깨면 9호관 해방`;
 })();
+
+/* 온라인 이어하기 (js/config.js 에 Supabase 값이 있을 때만 보여요) */
+(function () {
+  const PG = window.DMU_PROGRESS;
+  if (!PG.online()) return;
+  const $ = (id) => document.getElementById(id);
+  $("syncBox").hidden = false;
+  $("saveNote").innerHTML = "💾 클리어 기록은 이 기기와 학교 서버에 같이 저장돼요. 다른 기기에서는 위 <b>이어하기 코드</b>를 넣어 주세요.";
+  const show = () => { $("syncCode").textContent = PG.code(false) || "첫 클리어 후 생겨요"; };
+  show();
+  $("syncCopy").addEventListener("click", async () => {
+    const c = PG.code(true); show();
+    try { await navigator.clipboard.writeText(c); $("syncMsg").textContent = "코드를 복사했어요 📋"; }
+    catch (e) { $("syncMsg").textContent = `코드: ${c}`; }
+    PG.push();
+  });
+  $("syncForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("syncMsg").textContent = "불러오는 중…";
+    const r = await PG.useCode($("syncIn").value);
+    $("syncMsg").textContent = r.msg;
+    if (r.ok) setTimeout(() => location.reload(), 900);
+  });
+  // 들어올 때마다 서버 기록과 맞추기 (새로 생긴 게 있으면 지도 다시 그리기)
+  PG.push().then((changed) => { show(); if (changed) location.reload(); });
+})();

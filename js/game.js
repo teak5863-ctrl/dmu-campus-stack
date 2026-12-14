@@ -282,6 +282,7 @@
     $("recapBox").open = !ENDLESS;
 
     $("recordForm").hidden = !ENDLESS || built === 0;
+    $("recordForm").querySelectorAll("button").forEach((b) => { b.disabled = false; });
     $("rankResult").hidden = true;
     $("rankBtn2").hidden = !ENDLESS;
     $("resultView").hidden = false;
@@ -512,7 +513,7 @@
       }).join("") : `<li class="empty">아직 기록이 없어요.</li>`;
     }
     $("boardNotice").textContent = (tab === "depts" ? "학과 순위는 학과 사람들 최고 층수를 모두 더한 값이에요. " : "") +
-      (LB.isLocal() ? "지금은 프로토타입이라 이 기기에 남긴 기록만 보여요." : "");
+      (!LB.isLocal() ? "🌐 학교 전체 순위예요." : window.DMU_ONLINE && window.DMU_ONLINE.enabled ? "서버에 연결하지 못해서 이 기기에 남긴 기록만 보여요." : "지금은 프로토타입이라 이 기기에 남긴 기록만 보여요.");
   }
   function openBoard() { $("rankView").hidden = false; renderBoard(); }
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { tab = t.dataset.tab; renderBoard(); }));
@@ -531,11 +532,13 @@
     if (saved) { $("fNick").value = saved.nick; $("fDept").value = saved.dept; $("fYear").value = saved.year; }
   } catch (e) {}
   $("lbNotice").textContent = "닉네임, 학과, 입학년도만 저장해요. 학번 전체나 이름은 적지 마세요." +
-    (LB.isLocal() ? " (지금은 이 기기에만 저장돼요)" : "");
+    (LB.isLocal() ? " (지금은 이 기기에만 저장돼요)" : " 기록은 학교 전체 순위표에 올라가요.");
   $("recordForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const rec = { nick: $("fNick").value.trim().slice(0, 10), dept: $("fDept").value, year: $("fYear").value, floors: state.level, score: state.score };
     if (!rec.nick) return;
+    const sb = e.submitter || $("recordForm").querySelector("button[type=submit], button:not([type])");
+    if (sb) { if (sb.disabled) return; sb.disabled = true; }
     try { localStorage.setItem("dmu-me", JSON.stringify({ nick: rec.nick, dept: rec.dept, year: rec.year })); } catch (err) {}
     const res = await LB.submit(rec);
     lastMe = rec;

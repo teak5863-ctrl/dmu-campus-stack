@@ -4,6 +4,9 @@
  * 테스트용 주소:
  *   index.html#unlock-all  → 모든 호관 클리어 처리 (9호관 바로 열림)
  *   index.html#reset       → 클리어 기록 지우기
+ * 온라인 저장(js/config.js 에 Supabase 값이 있을 때):
+ *   - 기기마다 "이어하기 코드"(8글자)가 생기고, 클리어하면 서버에도 저장돼요.
+ *   - 다른 기기에서 그 코드를 입력하면 클리어 기록을 불러와 합쳐요. (서버 기록은 지워지지 않아요)
  */
 (function () {
   const KEY = "dmu-cleared-v1";
@@ -16,7 +19,7 @@
   const P = {
     cleared: read,
     isCleared: (id) => read().has(String(id)),
-    markCleared(id) { const s = read(); s.add(String(id)); write(s); },
+    markCleared(id) { const s = read(); s.add(String(id)); write(s); P.push(); },
     // 잠금 조건 확인: { unlocked, done, need }
     status(b) {
       const req = (b.unlock && b.unlock.requires) || [];
@@ -26,7 +29,59 @@
     },
     unlockAll() { write(new Set((window.DMU_BUILDINGS || []).map((b) => String(b.id)))); },
     reset() { write(new Set()); },
+
+    // ---------- 온라인 이어하기 ----------
+    online: () => !!(window.DMU_ONLINE && window.DMU_ONLINE.enabled),
+    code(create) {
+      let c = null;
+      try { c = localStorage.getItem(CODE_KEY); } catch (e) {}
+      if (!c && create) {
+        const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 헷갈리는 I, O, 0, 1 빼기
+        const r = new Uint32Array(8); crypto.getRandomValues(r);
+        c = [...r].map((n) => A[n % A.length]).join("");
+        try { localStorage.setItem(CODE_KEY, c); } catch (e) {}
+      }
+      return c;
+    },
+    // 이 기기 기록을 서버에 올리기 (서버에서 합쳐진 결과로 로컬도 맞추기)
+    async push() {
+      if (!P.online()) return false;
+      const local = [...read()];
+      if (!local.length && !P.code(false)) return false;
+      try {
+        const merged = await window.DMU_ONLINE.rpc("save_progress", { p_code: P.code(true), p_cleared: local }, 8000, true);
+        return mergeIn(merged);
+      } catch (e) { return false; }
+    },
+    // 서버 기록 가져와 합치기. 새로 생긴 게 있으면 true
+    async pull() {
+      if (!P.online() || !P.code(false)) return false;
+      try { return mergeIn(await window.DMU_ONLINE.rpc("load_progress", { p_code: P.code(false) })); }
+      catch (e) { return false; }
+    },
+    // 다른 기기의 코드 입력 → { ok, msg }
+    async useCode(raw) {
+      const code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) return { ok: false, msg: "코드는 8글자예요 (영문 대문자 + 숫자)" };
+      if (!P.online()) return { ok: false, msg: "지금은 온라인 저장이 꺼져 있어요" };
+      try {
+        const got = await window.DMU_ONLINE.rpc("load_progress", { p_code: code });
+        if (!got) return { ok: false, msg: "그 코드로 저장된 기록이 없어요" };
+        try { localStorage.setItem(CODE_KEY, code); } catch (e) {}
+        mergeIn(got);
+        await P.push();
+        return { ok: true, msg: `불러왔어요! ${read().size}개 호관 클리어` };
+      } catch (e) { return { ok: false, msg: "서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요" }; }
+    },
   };
+  const CODE_KEY = "dmu-sync-code";
+  function mergeIn(list) {
+    if (!Array.isArray(list)) return false;
+    const s = read(); const before = s.size;
+    list.forEach((x) => s.add(String(x)));
+    if (s.size !== before) { write(s); return true; }
+    return false;
+  }
 
   // 주소로 테스트 명령 실행
   const cmd = location.hash.slice(1);
