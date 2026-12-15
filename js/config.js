@@ -8,5 +8,5 @@
  */
 window.DMU_CONFIG = {
   supabaseUrl: "https://agrmcnzgtrwddungeejd.supabase.co",
-  supabaseKey: "",
+  supabaseKey: "sb_publishable_j40Ufw7YarKMXxJgME47qA_bo3i82rZ",
 };
