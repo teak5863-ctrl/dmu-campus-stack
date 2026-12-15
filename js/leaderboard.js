@@ -32,6 +32,7 @@
       const depts = await local.depts();
       return { playerRank: me + 1, deptRank: depts.findIndex((d) => d.dept === r.dept) + 1, best: players[me] };
     },
+    async profile() { return null; },
     async players(limit = 50) { return bestPerPlayer(load()).slice(0, limit); },
     // 학과 순위: 학과 사람들 최고 층수를 모두 더한 값 (많이 참여할수록 유리)
     async depts() {
@@ -48,16 +49,28 @@
   const O = window.DMU_ONLINE;
   const online = {
     name: "online",
+    // 이어하기 코드 1개 = 순위표 1줄. 학과·학번은 첫 기록 때 잠겨요.
     async submit(rec) {
+      const code = window.DMU_PROGRESS && window.DMU_PROGRESS.code(true);
       try {
-        return await O.rpc("submit_score", { p_nick: rec.nick, p_dept: rec.dept, p_year: rec.year, p_floors: rec.floors, p_score: rec.score });
+        return await O.rpc("submit_score", { p_code: code, p_nick: rec.nick, p_dept: rec.dept, p_year: rec.year, p_floors: rec.floors, p_score: rec.score });
       } catch (e) {
-        window.DMU_LB.backend = local; // 서버가 안 되면 이번엔 로컬로
+        if (e.server) {
+          let lock = null; try { lock = JSON.parse(e.detail || "null"); } catch (x) {}
+          return { error: e.message, lock };
+        }
+        window.DMU_LB.backend = local; // 서버에 연결이 안 되면 이번엔 로컬로
         return local.submit(rec);
       }
     },
+    async profile() {
+      const code = window.DMU_PROGRESS && window.DMU_PROGRESS.code(false);
+      if (!code) return null;
+      try { return await O.rpc("get_profile", { p_code: code }); } catch (e) { return null; }
+    },
     async players(limit = 50) {
-      try { return (await O.rpc("top_players", { p_limit: limit })).map((r) => ({ ...r, at: Date.parse(r.at) })); }
+      const code = window.DMU_PROGRESS && window.DMU_PROGRESS.code(false);
+      try { return (await O.rpc("top_players", { p_limit: limit, p_code: code || null })).map((r) => ({ ...r, at: Date.parse(r.at) })); }
       catch (e) { window.DMU_LB.backend = local; return local.players(limit); }
     },
     async depts() {
@@ -70,6 +83,7 @@
     backend: O && O.enabled ? online : local,
     submit: (rec) => window.DMU_LB.backend.submit(rec),
     players: (n) => window.DMU_LB.backend.players(n),
+    profile: () => window.DMU_LB.backend.profile(),
     depts: () => window.DMU_LB.backend.depts(),
     isLocal: () => window.DMU_LB.backend.name === "local",
   };

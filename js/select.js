@@ -294,7 +294,7 @@
     if (tab === "players") {
       const rows = await LB.players(50);
       ol.innerHTML = rows.length ? rows.map((r, i) => {
-        const mine = me && r.nick === me.nick && r.dept === me.dept && r.year === me.year;
+        const mine = r.me !== undefined ? r.me : me && r.nick === me.nick && r.dept === me.dept && r.year === me.year;
         return `<li${mine ? ' style="background:#fff6d6"' : ""}><span class="rk">${medal(i)}</span>
           <span class="who"><b>${esc(r.nick)}</b><small>${esc(r.dept)} · ${esc(r.year)}</small></span>
           <span class="val">${r.floors}층<small>${Number(r.score).toLocaleString()}점</small></span></li>`;

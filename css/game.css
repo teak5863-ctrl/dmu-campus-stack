@@ -111,3 +111,4 @@ h1, h2 { margin: 10px 0 4px; font-size: 28px; font-weight: 900; letter-spacing: 
 .countdown.pop { animation: countPop .55s cubic-bezier(.3,1.5,.5,1); }
 @keyframes countPop { from { transform: scale(.4); opacity: 0; } }
 .btn.start { font-size: 20px; letter-spacing: .04em; min-height: 56px; }
+.record select:disabled { background: #eef2f7; color: #5a6478; }

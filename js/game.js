@@ -498,7 +498,7 @@
     if (tab === "players") {
       const rows = await LB.players(50);
       ol.innerHTML = rows.length ? rows.map((r, i) => {
-        const me = lastMe && r.nick === lastMe.nick && r.dept === lastMe.dept && r.year === lastMe.year;
+        const me = r.me !== undefined ? r.me : lastMe && r.nick === lastMe.nick && r.dept === lastMe.dept && r.year === lastMe.year;
         return `<li class="${me ? "me" : ""}"><span class="rk">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>
           <span class="who"><b>${esc(r.nick)}</b><small>${esc(r.dept)} · ${esc(r.year)}</small></span>
           <span class="val">${r.floors}층<small>${Number(r.score).toLocaleString()}점</small></span></li>`;
@@ -522,30 +522,56 @@
   $("rankClose").addEventListener("click", () => { $("rankView").hidden = true; });
 
   // 기록 폼
-  (window.DMU_DEPARTMENTS || ["기타"]).forEach((d) => $("fDept").add(new Option(d, d)));
+  (window.DMU_DEPT_GROUPS || [["학과", window.DMU_DEPARTMENTS || ["기타 (교직원 부서 등)"]]]).forEach(([group, list]) => {
+    const og = document.createElement("optgroup"); og.label = group; // 학부는 묶음 제목으로만
+    list.forEach((d) => og.appendChild(new Option(d, d)));
+    $("fDept").appendChild(og);
+  });
   const yNow = new Date().getFullYear() % 100 + 1; // 신입생 학번까지
   for (let y = yNow; y >= yNow - 9; y--) $("fYear").add(new Option(`${y}학번`, `${y}학번`));
-  $("fYear").add(new Option("기타", "기타"));
+  $("fYear").add(new Option("교직원 (교수님 · 직원)", "교직원"));
   $("fYear").value = `${yNow - 1}학번`;
+  const setIf = (sel, v) => { if (v && [...$(sel).options].some((o) => o.value === v)) $(sel).value = v; };
   try {
     const saved = JSON.parse(localStorage.getItem("dmu-me") || "null");
-    if (saved) { $("fNick").value = saved.nick; $("fDept").value = saved.dept; $("fYear").value = saved.year; }
+    if (saved) { $("fNick").value = saved.nick; setIf("fDept", saved.dept); setIf("fYear", saved.year); }
   } catch (e) {}
-  $("lbNotice").textContent = "닉네임, 학과, 입학년도만 저장해요. 학번 전체나 이름은 적지 마세요." +
-    (LB.isLocal() ? " (지금은 이 기기에만 저장돼요)" : " 기록은 학교 전체 순위표에 올라가요.");
+  const baseNotice = "닉네임, 학과, 학번 앞 두 자리(또는 교직원)만 저장해요. 이름이나 학번 전체는 적지 마세요." +
+    (LB.isLocal() ? " (지금은 이 기기에만 저장돼요)" : "");
+  $("lbNotice").textContent = baseNotice;
+  // 서버에 이미 내 줄이 있으면 학과·학번 잠그기
+  function lockProfile(p) {
+    if (!p) return;
+    if (p.nick) $("fNick").value = p.nick;
+    setIf("fDept", p.dept); setIf("fYear", p.year);
+    $("fDept").disabled = $("fYear").disabled = true;
+    $("lbNotice").textContent = `🔒 학과 · 학번은 첫 기록 때 정해져서 바꿀 수 없어요 (${p.dept} · ${p.year}). 닉네임은 바꿀 수 있고, 내 순위표 줄의 이름이 바뀌어요.`;
+  }
+  async function refreshProfile() { if (!LB.isLocal()) lockProfile(await LB.profile()); }
+  refreshProfile();
   $("recordForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const rec = { nick: $("fNick").value.trim().slice(0, 10), dept: $("fDept").value, year: $("fYear").value, floors: state.level, score: state.score };
     if (!rec.nick) return;
     const sb = e.submitter || $("recordForm").querySelector("button[type=submit], button:not([type])");
     if (sb) { if (sb.disabled) return; sb.disabled = true; }
-    try { localStorage.setItem("dmu-me", JSON.stringify({ nick: rec.nick, dept: rec.dept, year: rec.year })); } catch (err) {}
     const res = await LB.submit(rec);
+    const rr = $("rankResult");
+    if (res.error) {
+      if (sb) sb.disabled = false;
+      rr.hidden = false;
+      if (res.error === "locked" && res.lock) { lockProfile({ nick: rec.nick, ...res.lock }); rr.textContent = "이 코드는 이미 다른 학과 · 학번으로 기록이 있어요. 잠긴 값으로 다시 남겨 주세요."; }
+      else if (res.error === "too fast") rr.textContent = "조금만 천천히! 몇 초 뒤에 다시 눌러 주세요.";
+      else rr.textContent = "기록을 남기지 못했어요. 입력한 값을 확인해 주세요.";
+      return;
+    }
+    try { localStorage.setItem("dmu-me", JSON.stringify({ nick: rec.nick, dept: rec.dept, year: rec.year })); } catch (err) {}
     lastMe = rec;
     $("recordForm").hidden = true;
-    const rr = $("rankResult");
     rr.hidden = false;
-    rr.textContent = `🏆 개인 ${res.playerRank}위 · ${rec.dept} 학과 순위 ${res.deptRank}위` + (res.best && res.best.floors > rec.floors ? ` (내 최고 ${res.best.floors}층)` : "");
+    rr.textContent = `🏆 개인 ${res.playerRank}위 · ${rec.dept} 학과 순위 ${res.deptRank}위` +
+      (res.best && (res.best.floors > rec.floors || (res.best.floors === rec.floors && res.best.score > rec.score)) ? ` (내 최고 ${res.best.floors}층 기록이 그대로 남아요)` : "");
+    if (!LB.isLocal()) lockProfile(res.best);
   });
 
   /* ---------- 시작 ---------- */

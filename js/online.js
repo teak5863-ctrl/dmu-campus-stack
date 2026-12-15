@@ -12,7 +12,12 @@
     const t = setTimeout(() => ctl.abort(), timeoutMs);
     try {
       const res = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", headers, body: JSON.stringify(args || {}), signal: ctl.signal, keepalive });
-      if (!res.ok) throw new Error(`${fn} ${res.status}`);
+      if (!res.ok) {
+        let body = null; try { body = await res.json(); } catch (e) {}
+        const err = new Error((body && body.message) || `${fn} ${res.status}`);
+        err.server = true; err.detail = body && body.details; // 서버가 거절한 것 (연결 문제 아님)
+        throw err;
+      }
       return await res.json();
     } finally { clearTimeout(t); }
   }
