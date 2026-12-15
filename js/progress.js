@@ -1,9 +1,10 @@
 /* 클리어 기록 & 잠금 해제
  * - 어떤 호관 게임을 깼는지 이 기기(브라우저)에 저장해요.
  * - 9호관처럼 unlock.requires 가 있는 건물은 그 호관들을 다 깨야 열려요.
- * 테스트용 주소:
- *   index.html#unlock-all  → 모든 호관 클리어 처리 (9호관 바로 열림)
- *   index.html#reset       → 클리어 기록 지우기
+ * 테스트용:
+ *   개발자 코드 → 지도 화면 '이어하기 코드' 칸에 넣으면 이 기기에서 1~8호관 클리어 처리 (9호관 바로 열림)
+ *                 코드 자체는 저장소에 없고, 맞는지 확인용 해시(SHA-256)만 있어요.
+ *   index.html#reset → 이 기기 클리어 기록 지우기
  * 온라인 저장(js/config.js 에 Supabase 값이 있을 때):
  *   - 기기마다 "이어하기 코드"(8글자)가 생기고, 클리어하면 서버에도 저장돼요.
  *   - 다른 기기에서 그 코드를 입력하면 클리어 기록을 불러와 합쳐요. (서버 기록은 지워지지 않아요)
@@ -29,6 +30,16 @@
     },
     unlockAll() { write(new Set((window.DMU_BUILDINGS || []).map((b) => String(b.id)))); },
     reset() { write(new Set()); },
+    // 개발자 코드 확인 (맞으면 이 기기에서만 전부 클리어 처리)
+    async tryDevCode(raw) {
+      const v = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (v.length < 10 || !(window.crypto && crypto.subtle)) return false;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
+      const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      if (hex !== DEV_HASH) return false;
+      P.unlockAll();
+      return true;
+    },
 
     // ---------- 온라인 이어하기 ----------
     online: () => !!(window.DMU_ONLINE && window.DMU_ONLINE.enabled),
@@ -75,6 +86,7 @@
     },
   };
   const CODE_KEY = "dmu-sync-code";
+  const DEV_HASH = "faa65e341d0950ff60f495a53331f5b497b78f33f5b78c075714e4eda40ec491";
   function mergeIn(list) {
     if (!Array.isArray(list)) return false;
     const s = read(); const before = s.size;
@@ -85,7 +97,6 @@
 
   // 주소로 테스트 명령 실행
   const cmd = location.hash.slice(1);
-  if (cmd === "unlock-all") { P.unlockAll(); history.replaceState(null, "", location.pathname); }
   if (cmd === "reset") { P.reset(); history.replaceState(null, "", location.pathname); }
 
   window.DMU_PROGRESS = P;

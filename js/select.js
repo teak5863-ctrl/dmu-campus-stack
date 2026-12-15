@@ -268,6 +268,11 @@
   });
   $("syncForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (await PG.tryDevCode($("syncIn").value)) {
+      $("syncMsg").textContent = "🛠 개발자 모드: 이 기기에서 1~8호관 클리어 처리! 9호관이 열렸어요";
+      setTimeout(() => location.reload(), 900);
+      return;
+    }
     $("syncMsg").textContent = "불러오는 중…";
     const r = await PG.useCode($("syncIn").value);
     $("syncMsg").textContent = r.msg;
