@@ -209,3 +209,4 @@ h1 span {
 .lb-board .empty { display: block; text-align: center; color: #5a6478; background: none; }
 .lb-fine { margin: 0 0 10px; font-size: 12px; color: #5a6478; text-align: center; word-break: keep-all; }
 .lb-close { border: 0; border-radius: 14px; padding: 12px; font: inherit; font-weight: 900; background: #eef2f7; cursor: pointer; min-height: 48px; }
+.sync-box code.none { font: 800 13px/1.2 inherit; letter-spacing: 0; background: #eef2f7; color: #5a6478; }
