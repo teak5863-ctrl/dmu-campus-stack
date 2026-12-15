@@ -117,7 +117,6 @@
       cam: 0, zoom: 1, shake: 0, t: 0, timer: 1, timeLimit: 5,
       win: false,
     };
-    $("hudScore").textContent = "0";
     setFloorHud(-1);
     $("timeFill").style.transform = "scaleX(1)";
   }
@@ -203,7 +202,6 @@
     state.cur = null;
     state.shake = Math.max(state.shake, 3);
     state.level++;
-    $("hudScore").textContent = state.score.toLocaleString();
 
     if (ENDLESS) {
       const n = state.level - FLOORS.filter((f) => isUnder(f.label)).length;
@@ -215,7 +213,6 @@
     }
     if (state.level >= TOTAL) {
       state.score += 300;
-      $("hudScore").textContent = state.score.toLocaleString();
       sfx.win();
       end(true);
       return;
@@ -242,7 +239,7 @@
     state.phase = "over";
     const built = state.level;
     const prev = getBest();
-    const isBest = !prev || built > prev.floors || (built === prev.floors && state.score > prev.score);
+    const isBest = !prev || built > prev.floors;
     if (isBest) try { localStorage.setItem(bestKey(), JSON.stringify({ floors: built, score: state.score })); } catch (e) {}
 
     if (ENDLESS) {
@@ -262,7 +259,6 @@
       $("resSub").textContent = built ? `${FLOORS.length}개 층 중 ${built}개 층까지 쌓았어요. 한 번 더!` : "아직 한 층도 못 쌓았어요. 천천히 다시 해 봐요!";
     }
     $("resFloors").textContent = ENDLESS ? built : `${built}/${FLOORS.length}`;
-    $("resScore").textContent = state.score.toLocaleString();
     $("resPerfect").textContent = state.perfects;
     $("resCombo").textContent = state.maxCombo;
 
@@ -501,7 +497,7 @@
         const me = r.me !== undefined ? r.me : lastMe && r.nick === lastMe.nick && r.dept === lastMe.dept && r.year === lastMe.year;
         return `<li class="${me ? "me" : ""}"><span class="rk">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>
           <span class="who"><b>${esc(r.nick)}</b><small>${esc(r.dept)} · ${esc(r.year)}</small></span>
-          <span class="val">${r.floors}층<small>${Number(r.score).toLocaleString()}점</small></span></li>`;
+          <span class="val">${r.floors}층</span></li>`;
       }).join("") : `<li class="empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</li>`;
     } else {
       const rows = await LB.depts();
@@ -551,7 +547,7 @@
   refreshProfile();
   $("recordForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const rec = { nick: $("fNick").value.trim().slice(0, 10), dept: $("fDept").value, year: $("fYear").value, floors: state.level, score: state.score };
+    const rec = { nick: $("fNick").value.trim().slice(0, 10), dept: $("fDept").value, year: $("fYear").value, floors: state.level, score: 0 }; // 순위는 층수로만
     if (!rec.nick) return;
     const sb = e.submitter || $("recordForm").querySelector("button[type=submit], button:not([type])");
     if (sb) { if (sb.disabled) return; sb.disabled = true; }
@@ -570,7 +566,7 @@
     $("recordForm").hidden = true;
     rr.hidden = false;
     rr.textContent = `🏆 개인 ${res.playerRank}위 · ${rec.dept} 학과 순위 ${res.deptRank}위` +
-      (res.best && (res.best.floors > rec.floors || (res.best.floors === rec.floors && res.best.score > rec.score)) ? ` (내 최고 ${res.best.floors}층 기록이 그대로 남아요)` : "");
+      (res.best && res.best.floors > rec.floors ? ` (내 최고 ${res.best.floors}층 기록이 그대로 남아요)` : "");
     if (!LB.isLocal()) lockProfile(res.best);
   });
 
@@ -623,7 +619,7 @@
     ? "1~8호관을 모두 깬 사람만 오는 히든 스테이지! 끝없이 쌓아서 개인 · 학과 순위에 도전해요."
     : `${B.nickname} · ${FLOORS.length}개 층을 끝까지 쌓으면 클리어! 쌓는 층마다 그 층에 뭐가 있는지 위에 떠요.`;
   const best = getBest();
-  if (best) { $("startBest").hidden = false; $("startBest").textContent = ENDLESS ? `🏅 내 최고 기록 ${best.floors}층 · ${best.score.toLocaleString()}점` : PG.isCleared(B.id) ? "✅ 클리어한 호관이에요" : `🏅 최고 ${best.floors}층`; }
+  if (best) { $("startBest").hidden = false; $("startBest").textContent = ENDLESS ? `🏅 내 최고 기록 ${best.floors}층` : PG.isCleared(B.id) ? "✅ 클리어한 호관이에요" : `🏅 최고 ${best.floors}층`; }
   $("rankBtn").hidden = !ENDLESS;
 
   // 잠금 확인 (9호관)

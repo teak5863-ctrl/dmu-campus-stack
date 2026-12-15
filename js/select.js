@@ -297,7 +297,7 @@
         const mine = r.me !== undefined ? r.me : me && r.nick === me.nick && r.dept === me.dept && r.year === me.year;
         return `<li${mine ? ' style="background:#fff6d6"' : ""}><span class="rk">${medal(i)}</span>
           <span class="who"><b>${esc(r.nick)}</b><small>${esc(r.dept)} · ${esc(r.year)}</small></span>
-          <span class="val">${r.floors}층<small>${Number(r.score).toLocaleString()}점</small></span></li>`;
+          <span class="val">${r.floors}층</span></li>`;
       }).join("") : `<li class="empty">아직 기록이 없어요. 9호관을 열고 첫 기록의 주인공이 되어 보세요!</li>`;
     } else {
       const rows = await LB.depts();

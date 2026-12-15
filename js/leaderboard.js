@@ -15,9 +15,9 @@
     rows.forEach((r) => {
       const k = `${r.nick}|${r.dept}|${r.year}`;
       const cur = m.get(k);
-      if (!cur || r.floors > cur.floors || (r.floors === cur.floors && r.score > cur.score)) m.set(k, r);
+      if (!cur || r.floors > cur.floors) m.set(k, r);
     });
-    return [...m.values()].sort((a, b) => b.floors - a.floors || b.score - a.score || a.at - b.at);
+    return [...m.values()].sort((a, b) => b.floors - a.floors || a.at - b.at); // 층수 → 먼저 세운 사람
   };
 
   const local = {

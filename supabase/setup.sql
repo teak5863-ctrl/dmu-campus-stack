@@ -1,11 +1,12 @@
--- DMU 캠퍼스 쌓기 · Supabase 설정 SQL (무료 플랜용) · v2
+-- DMU 캠퍼스 쌓기 · Supabase 설정 SQL (무료 플랜용) · v3
 -- Supabase 대시보드 → SQL Editor → New query 에 이 파일 내용을 통째로 붙여넣고 Run 하세요.
 -- 여러 번 실행해도 괜찮아요. (v1 을 이미 실행했어도 그대로 이걸 실행하면 v2 로 바뀌어요)
 --
 -- v2 규칙: 이어하기 코드 1개 = 순위표 1줄
 --   - 처음 기록을 남길 때 고른 학과 · 학번(또는 교직원)은 바꿀 수 없어요
 --   - 닉네임은 바꿀 수 있고, 바꾸면 같은 줄의 이름이 바뀌어요
---   - 더 높은 기록을 세우면 같은 줄의 기록이 올라가요 (새 줄이 생기지 않아요)
+--   - 더 높은 층을 쌓으면 같은 줄의 기록이 올라가요 (새 줄이 생기지 않아요)
+-- v3: 점수는 안 쓰고 층수로만 순위를 매겨요. 같은 층이면 그 층을 먼저 쌓은 사람이 위예요.
 --
 -- 보안 방식: 테이블은 브라우저(anon)에서 직접 읽고 쓰지 못하게 막아 두고(RLS 켜고 정책 없음),
 -- 아래 함수들(rpc)로만 정해진 일을 할 수 있어요. 함수 안에서 값을 검사해서 이상한 값은 거절해요.
@@ -29,7 +30,9 @@ create table if not exists public.players (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index if not exists players_rank_idx on public.players (floors desc, score desc);
+alter table public.players add column if not exists floors_at timestamptz not null default now();
+drop index if exists players_rank_idx;
+create index if not exists players_rank2_idx on public.players (floors desc, floors_at);
 alter table public.players enable row level security;
 
 -- v1 에서 쓰던 함수 정리 (v1 의 scores 표는 지우지 않고 그대로 둬요. 순위표에는 안 쓰여요)
@@ -63,7 +66,7 @@ returns table (nick text, dept text, year text, floors int, score int, at timest
 language sql stable security definer set search_path = public as $$
   select nick, dept, year, floors, score, updated_at, (p_code is not null and code = upper(p_code))
   from players
-  order by floors desc, score desc, updated_at
+  order by floors desc, floors_at
   limit least(greatest(coalesce(p_limit, 50), 1), 100);
 $$;
 
@@ -107,8 +110,8 @@ begin
     if v_row.updated_at > now() - interval '3 seconds' then raise exception 'too fast'; end if;
     update players set
       nick = v_nick,
-      floors = case when p_floors > floors or (p_floors = floors and p_score > score) then p_floors else floors end,
-      score  = case when p_floors > floors or (p_floors = floors and p_score > score) then p_score  else score  end,
+      floors    = greatest(floors, p_floors),
+      floors_at = case when p_floors > floors then now() else floors_at end,
       updated_at = now()
     where code = v_code
     returning * into v_row;
@@ -119,7 +122,7 @@ begin
   end if;
 
   select 1 + count(*) into v_player_rank from players b
-    where b.floors > v_row.floors or (b.floors = v_row.floors and b.score > v_row.score);
+    where b.floors > v_row.floors or (b.floors = v_row.floors and b.floors_at < v_row.floors_at);
   select 1 + count(*) into v_dept_rank from top_depts() d
     where d.floors > (select t.floors from top_depts() t where t.dept = v_row.dept);
 
