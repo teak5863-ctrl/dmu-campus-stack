@@ -276,3 +276,42 @@
   // 들어올 때마다 서버 기록과 맞추기 (새로 생긴 게 있으면 지도 다시 그리기)
   PG.push().then((changed) => { show(); if (changed) location.reload(); });
 })();
+
+/* 지도에서 바로 보는 9호관 순위표 */
+(function () {
+  const LB = window.DMU_LB;
+  if (!LB) return;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const medal = (i) => (i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1);
+  let me = null;
+  try { me = JSON.parse(localStorage.getItem("dmu-me") || "null"); } catch (e) {}
+  let tab = "players";
+  async function render() {
+    document.querySelectorAll(".lb-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    const ol = $("lbBoard");
+    ol.innerHTML = `<li class="empty">불러오는 중…</li>`;
+    if (tab === "players") {
+      const rows = await LB.players(50);
+      ol.innerHTML = rows.length ? rows.map((r, i) => {
+        const mine = me && r.nick === me.nick && r.dept === me.dept && r.year === me.year;
+        return `<li${mine ? ' style="background:#fff6d6"' : ""}><span class="rk">${medal(i)}</span>
+          <span class="who"><b>${esc(r.nick)}</b><small>${esc(r.dept)} · ${esc(r.year)}</small></span>
+          <span class="val">${r.floors}층<small>${Number(r.score).toLocaleString()}점</small></span></li>`;
+      }).join("") : `<li class="empty">아직 기록이 없어요. 9호관을 열고 첫 기록의 주인공이 되어 보세요!</li>`;
+    } else {
+      const rows = await LB.depts();
+      ol.innerHTML = rows.length ? rows.map((r, i) => `<li${me && r.dept === me.dept ? ' style="background:#fff6d6"' : ""}><span class="rk">${medal(i)}</span>
+          <span class="who"><b>${esc(r.dept)}</b><small>참가 ${r.players}명 · 최고 ${r.top}층</small></span>
+          <span class="val">${r.floors}층<small>합계</small></span></li>`).join("") : `<li class="empty">아직 기록이 없어요.</li>`;
+    }
+    $("lbNotice").textContent = (tab === "depts" ? "학과 순위는 학과 사람들 최고 층수를 모두 더한 값이에요. " : "") +
+      (!LB.isLocal() ? "🌐 학교 전체 순위예요." : window.DMU_ONLINE && window.DMU_ONLINE.enabled ? "서버에 연결하지 못해서 이 기기 기록만 보여요." : "지금은 이 기기에 남긴 기록만 보여요.");
+  }
+  const close = () => { $("lbView").hidden = true; };
+  $("lbOpen").addEventListener("click", () => { $("lbView").hidden = false; render(); });
+  $("lbClose").addEventListener("click", close);
+  $("lbView").addEventListener("click", (e) => { if (e.target === $("lbView")) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  document.querySelectorAll(".lb-tabs button").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
+})();

@@ -190,3 +190,22 @@ h1 span {
 .sync-box input { flex: 1; min-width: 0; border: 2px solid #c9d0db; border-radius: 8px; padding: 6px 8px; font: inherit; font-weight: 800; text-transform: uppercase; }
 .sync-sub { color: #5a6478; }
 .sync-msg { min-height: 1.2em; font-weight: 800; margin: 6px 0 0 !important; }
+
+/* 지도 화면 순위표 */
+.lb-open { border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 900; font-size: 15px; background: #2a3142; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #0003; min-height: 44px; }
+.lb-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: #1d243399; }
+.lb-overlay[hidden] { display: none; }
+.lb-sheet { width: min(440px, 100%); max-height: 90dvh; display: flex; flex-direction: column; background: #fff; border-radius: 22px; padding: 18px 16px 14px; color: var(--ink); box-shadow: 0 20px 50px #0004; }
+.lb-sheet h2 { margin: 0 0 8px; font-size: 19px; text-align: center; }
+.lb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef2f7; padding: 4px; border-radius: 14px; margin-bottom: 10px; }
+.lb-tabs button { border: 0; font: inherit; font-weight: 900; padding: 10px; border-radius: 10px; background: transparent; cursor: pointer; color: #5a6478; min-height: 44px; }
+.lb-tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 0 #c9d0db; }
+.lb-board { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; overflow: auto; min-height: 80px; }
+.lb-board li { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; background: #f4f6fa; text-align: left; }
+.lb-board .rk { font-weight: 900; text-align: center; }
+.lb-board .who b, .lb-board .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-board .who small, .lb-board .val small { font-size: 12px; color: #5a6478; font-weight: 700; display: block; }
+.lb-board .val { font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+.lb-board .empty { display: block; text-align: center; color: #5a6478; background: none; }
+.lb-fine { margin: 0 0 10px; font-size: 12px; color: #5a6478; text-align: center; word-break: keep-all; }
+.lb-close { border: 0; border-radius: 14px; padding: 12px; font: inherit; font-weight: 900; background: #eef2f7; cursor: pointer; min-height: 48px; }

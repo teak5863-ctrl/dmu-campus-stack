@@ -36,6 +36,12 @@
       const tip = h("p", "bp-tip", "7호관 단면 설계도 · 빈칸을 채워요");
       const tray = h("div", "bp-tray");
       wrap.append(plan, tip, tray); area.appendChild(wrap);
+      // 안내는 설계도를 가리지 않게 아래 안내줄에 띄워요
+      let tipT = 0;
+      const say = (msg, kind) => {
+        tip.textContent = msg; tip.className = `bp-tip ${kind || ""}`;
+        clearTimeout(tipT); tipT = setTimeout(() => { tip.textContent = "7호관 단면 설계도 · 빈칸을 채워요"; tip.className = "bp-tip"; }, 2200);
+      };
 
       let queue = MG.shuffle(STICKERS), count = 0;
       function refill() {
@@ -45,6 +51,27 @@
           s.addEventListener("pointerdown", (e) => grab(e, s));
           tray.appendChild(s);
         }
+      }
+      // 남은 스티커로 남은 빈칸을 다 채울 수 있는지 (같은 방이 여러 층에 있어서 순서에 따라 막힐 수 있음)
+      function solvable(stickers, free) {
+        const slots = []; Object.entries(free).forEach(([k, n]) => { for (let i = 0; i < n; i++) slots.push(k); });
+        const own = new Array(slots.length).fill(-1);
+        const tryAt = (si, seen) => {
+          for (let j = 0; j < slots.length; j++) {
+            if (seen[j] || !HAS[slots[j]].includes(stickers[si])) continue;
+            seen[j] = true;
+            if (own[j] < 0 || tryAt(own[j], seen)) { own[j] = si; return true; }
+          }
+          return false;
+        };
+        return stickers.every((_, si) => tryAt(si, []));
+      }
+      function leftStickers(except) {
+        const inTray = [...tray.children].filter((c) => c !== except).map((c) => c.dataset.name);
+        return [...inTray, ...queue];
+      }
+      function freeSlots(minus) {
+        const o = {}; FLOORS.forEach((k) => { o[k] = NEED[k] - rows[k].used - (k === minus ? 1 : 0); }); return o;
       }
       let drag = null;
       function rowAt(x, y) {
@@ -74,11 +101,21 @@
         const { s, ghost, home } = drag; drag = null;
         FLOORS.forEach((k) => rows[k].row.classList.remove("hover"));
         const f = rowAt(e.clientX, e.clientY), name = s.dataset.name;
-        if (f && HAS[f].includes(name) && rows[f].used < NEED[f]) {
+        const fits = f && HAS[f].includes(name) && rows[f].used < NEED[f];
+        if (fits && !solvable(leftStickers(s), freeSlots(f))) {
+          // 사실은 맞는 층이지만, 여기 붙이면 다른 스티커가 갈 곳이 없어져요
+          const other = FLOORS.filter((k) => k !== f && HAS[k].includes(name) && rows[k].used < NEED[k]);
+          ctx.sfx.bad();
+          say(`${f}에도 ${name}이(가) 있지만, 이번엔 ${other[0] || "다른 층"}에 붙여 주세요!`, "bad");
+          ghost.classList.add("back"); ghost.style.left = `${home.left}px`; ghost.style.top = `${home.top}px`;
+          setTimeout(() => { ghost.remove(); s.style.visibility = ""; }, 260);
+          return;
+        }
+        if (fits) {
           const R = rows[f]; const slot = R.slots[R.used++];
           slot.textContent = name; slot.classList.add("fill");
           ghost.remove(); s.remove();
-          count++; ctx.setScore(count); ctx.sfx.good(); ctx.toast(`✔ ${f} ${name}`, "good");
+          count++; ctx.setScore(count); ctx.sfx.good(); say(`✔ ${f} ${name}`, "good");
           placed.push([f, name]);
           if (count >= STICKERS.length) { setTimeout(() => ctx.win("7호관 설계도를 완성했어요! 🏗️"), 400); return; }
           refill();
@@ -86,7 +123,7 @@
           if (f) {
             ctx.sfx.bad(); ctx.addTime(-3);
             const where = FLOORS.filter((k) => HAS[k].includes(name) && rows[k].used < NEED[k]);
-            ctx.toast(rows[f] && rows[f].used >= NEED[f] && HAS[f].includes(name) ? `${f}는 이미 꽉 찼어요` : `${name}은(는) ${f}에 없어요${where.length ? ` · 힌트: ${where[0]}` : ""}`, "bad");
+            say(rows[f] && rows[f].used >= NEED[f] && HAS[f].includes(name) ? `${f}는 이미 꽉 찼어요` : `${name}은(는) ${f}에 없어요${where.length ? ` · 힌트: ${where[0]}` : ""}`, "bad");
           }
           ghost.classList.add("back"); ghost.style.left = `${home.left}px`; ghost.style.top = `${home.top}px`;
           setTimeout(() => { ghost.remove(); s.style.visibility = ""; }, 260);

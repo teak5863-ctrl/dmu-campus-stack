@@ -19,6 +19,7 @@
       <h1>캠퍼스 <span>쌓기</span></h1>
       <p class="lead">호관마다 다른 미니게임을 깨면서 그 건물 몇 층에 뭐가 있는지 알아봐요. 1~8호관을 모두 깨면 히든 스테이지 9호관 무한 쌓기가 열려요!</p>
       <p class="progress-line" id="progLine"></p>
+      <p><button type="button" class="lb-open" id="lbOpen">🏆 9호관 순위표 보기</button></p>
     </header>
 
     <section class="map-card" aria-label="캠퍼스 배치도">
@@ -68,10 +69,24 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <section class="lb-overlay" id="lbView" hidden>
+    <div class="lb-sheet" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+      <h2 id="lbTitle">🏆 9호관 무한 쌓기 순위표</h2>
+      <div class="lb-tabs" role="tablist">
+        <button type="button" role="tab" class="on" data-tab="players">개인</button>
+        <button type="button" role="tab" data-tab="depts">학과</button>
+      </div>
+      <ol class="lb-board" id="lbBoard"></ol>
+      <p class="lb-fine" id="lbNotice"></p>
+      <button type="button" class="lb-close" id="lbClose">닫기</button>
+    </div>
+  </section>
+
   <script src="js/buildings.js"></script>
   <script src="js/config.js"></script>
   <script src="js/online.js"></script>
   <script src="js/progress.js"></script>
+  <script src="js/leaderboard.js"></script>
   <script src="js/select.js"></script>
 </body>
 </html>
