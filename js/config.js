@@ -7,6 +7,6 @@
  * ⚠️ secret key / service_role key 는 절대 여기에 넣지 마세요!
  */
 window.DMU_CONFIG = {
-  supabaseUrl: "",
+  supabaseUrl: "https://agrmcnzgtrwddungeejd.supabase.co",
   supabaseKey: "",
 };
