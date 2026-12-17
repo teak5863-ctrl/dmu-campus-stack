@@ -1,0 +1,15 @@
+.bp-wrap { flex: 1; display: grid; grid-template-rows: 1fr auto auto; gap: 10px; min-height: 0; }
+.bp-plan { display: grid; grid-template-rows: repeat(6, 1fr); gap: 4px; padding: 8px; border-radius: 16px; min-height: 0;
+  background: #1f4e8c; background-image: linear-gradient(#ffffff14 1px, transparent 1px), linear-gradient(90deg, #ffffff14 1px, transparent 1px); background-size: 16px 16px; }
+.bp-row { display: grid; grid-template-columns: 40px 1fr 1fr; gap: 4px; min-height: 0; border-radius: 10px; transition: background .2s; }
+.bp-row.hover { background: #ffffff33; }
+.bp-row .lab { display: grid; place-items: center; color: #cfe3ff; font-weight: 900; font-size: 14px; border: 2px solid #cfe3ff66; border-radius: 8px; }
+.bp-slot { display: grid; place-items: center; border: 2px dashed #cfe3ffcc; border-radius: 8px; color: #e8f2ff; font-size: 12px; font-weight: 800; text-align: center; padding: 2px; word-break: keep-all; line-height: 1.2; }
+.bp-slot.fill { border-style: solid; background: #fff; color: var(--ink); border-color: #fff; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }
+.bp-tip { margin: 0; min-height: 40px; display: grid; place-items: center; padding: 4px 10px; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 800; color: var(--soft); word-break: keep-all; line-height: 1.35; }
+.bp-tip.good { background: var(--ok); color: #fff; } .bp-tip.bad { background: var(--bad); color: #fff; }
+.bp-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-height: 64px; }
+.bp-st { touch-action: none; cursor: grab; min-height: 56px; border-radius: 14px; background: #fff; box-shadow: 0 4px 0 #c9d0db, 0 0 0 2px var(--c) inset;
+  display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 13px; padding: 6px; line-height: 1.25; word-break: keep-all; }
+.bp-st.drag { position: fixed; z-index: 20; pointer-events: none; box-shadow: 0 12px 24px #1d243344, 0 0 0 2px var(--c) inset; transform: rotate(-3deg) scale(1.05); }
+.bp-st.back { transition: left .25s, top .25s; }

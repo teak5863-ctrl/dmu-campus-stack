@@ -1,0 +1,7 @@
+.cc-wrap { flex: 1; display: grid; grid-template-rows: auto auto 1fr; gap: 10px; min-height: 0; }
+.cc-floors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.cc-fl { background: #2a3142; color: #d6dcea; border-radius: 10px; padding: 6px 2px; text-align: center; font-weight: 900; font-size: 12px; transition: background .3s, color .3s, box-shadow .3s; }
+.cc-fl.on { background: #ffd24d; color: var(--ink); box-shadow: 0 0 14px #ffd24d; }
+.cc-info { text-align: center; font-weight: 800; color: var(--soft); font-size: 14px; margin: 0; min-height: 20px; }
+.cc-board { position: relative; display: grid; place-items: center; min-height: 0; }
+.cc-board canvas { touch-action: none; background: #1f2636; border-radius: 18px; box-shadow: 0 8px 20px #1d243333; max-width: 100%; }
