@@ -170,8 +170,8 @@
       state.combo++; state.perfects++;
       state.maxCombo = Math.max(state.maxCombo, state.combo);
       state.score += 100 + 25 * (state.combo - 1);
-      // PERFECT 3연속마다 폭을 조금 돌려받아요
-      if (state.combo % 3 === 0) { const g = Math.min(BASE_W - cur.w, BASE_W * 0.08); cur.x -= g / 2; cur.w += g; }
+      // PERFECT 할 때마다 원래 폭의 4%씩 돌려받아요 (처음 폭보다 커지진 않아요)
+      { const g = Math.min(BASE_W - cur.w, BASE_W * 0.04); if (g > 0) { cur.x -= g / 2; cur.w += g; } }
       judge(state.combo > 1 ? `PERFECT ×${state.combo}` : "PERFECT", "perfect");
       sfx.perfect(state.combo);
       burst(cur.x + cur.w / 2, cur.lv);
