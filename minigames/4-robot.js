@@ -23,7 +23,7 @@
 
   MG.setup({
     id: "4", name: "로봇 길찾기 코딩", time: 150, scoreLabel: "스테이지",
-    how: ["화면 맨 아래 명령 카드(← → ↑ ↓)를 순서대로 눌러 프로그램을 짜요. PC에선 키보드 방향키로 넣어도 돼요", "↑ ↓ 는 🪜 계단 칸에서만 층을 오르내릴 수 있어요", "▶ 실행(또는 Enter)을 누르면 로봇이 그대로 움직여요. 노란 칸에 도착하면 성공! (3스테이지)"],
+    how: ["화면 맨 아래 명령 카드(← → ↑ ↓)를 순서대로 눌러 프로그램을 짜요. PC에선 키보드 방향키로 넣어도 돼요", "↑ ↓ 는 두 층 사이에 🪜 계단이 있는 칸에서만 오르내릴 수 있어요", "▶ 실행(또는 Enter)을 누르면 로봇이 그대로 움직여요. 노란 칸에 도착하면 성공! (3스테이지)"],
     learnHint: "명령을 순서대로 짜서 로봇을 움직이는 게 바로 프로그래밍의 기초예요. 4호관 2층 기계·로봇, 3층 생명화학·바이오, 6층 C.I Lab도 알게 돼요.",
     start(ctx) {
       const { area, h } = ctx;
@@ -36,12 +36,26 @@
         row.appendChild(h("div", "rb-lab", f));
         ROOMS[f].forEach((name, c) => {
           const d = h("div", "rb-cell", name === "복도" ? "" : name);
-          if (STAIR[f] === c) d.classList.add("stair");
           cells[`${f}|${c}`] = d; row.appendChild(d);
         });
         bld.appendChild(row);
       });
       const bot = h("div", "rb-bot", "🤖"); bld.appendChild(bot);
+      // 계단: 아래층 칸과 위층 칸 사이(경계)에 표시
+      const stairs = Object.entries(STAIR).map(([f, c]) => {
+        const up = FLOORS[FLOORS.indexOf(f) + 1];
+        const m = h("div", "rb-stair", "🪜"); m.title = `${f} ↔ ${up} 계단`;
+        bld.appendChild(m);
+        return { m, lo: cells[`${f}|${c}`], hi: cells[`${up}|${c}`] };
+      });
+      function layoutStairs() {
+        const br = bld.getBoundingClientRect();
+        stairs.forEach(({ m, lo, hi }) => {
+          const a = lo.getBoundingClientRect(), b = hi.getBoundingClientRect();
+          m.style.left = `${a.left - br.left + a.width / 2}px`;
+          m.style.top = `${(a.top + b.bottom) / 2 - br.top}px`;
+        });
+      }
       const prog = h("div", "rb-prog");
       const padBox = h("div", "rb-padbox");
       padBox.appendChild(h("p", "rb-padtitle", "👇 명령 카드를 눌러서 넣어요 · 키보드 방향키도 돼요"));
@@ -126,8 +140,8 @@
         } else { await wait(700); pos = start; place(); }
         drawProg(); running = false; pad.querySelectorAll("button").forEach((b) => (b.disabled = false));
       }
-      const ro = new ResizeObserver(() => pos && place()); ro.observe(bld);
-      requestAnimationFrame(() => load(0));
+      const ro = new ResizeObserver(() => { layoutStairs(); if (pos) place(); }); ro.observe(bld);
+      requestAnimationFrame(() => { layoutStairs(); load(0); });
     },
     learned() {
       return [["2F", "기계공학부 · 로봇자동화공학부 사무실, 부트캠프사업단"], ["3F", "생명화학공학과 · 바이오융합공학과 사무실"], ["4F~5F", "전산실습실 · 실험실습실"], ["6F", "C.I Lab (취미동아리)"], ["B1~1F", "실험실습실"]];
