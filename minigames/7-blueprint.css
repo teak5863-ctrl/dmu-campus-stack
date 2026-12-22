@@ -13,3 +13,12 @@
   display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 13px; padding: 6px; line-height: 1.25; word-break: keep-all; }
 .bp-st.drag { position: fixed; z-index: 20; pointer-events: none; box-shadow: 0 12px 24px #1d243344, 0 0 0 2px var(--c) inset; transform: rotate(-3deg) scale(1.05); }
 .bp-st.back { transition: left .25s, top .25s; }
+
+/* 층 색 */
+.bp-row .lab { background: var(--fc); border-color: #ffffff99; color: #fff; }
+.bp-row { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fc) 70%, transparent); }
+.bp-slot:not(.fill) { border-color: color-mix(in srgb, var(--fc) 60%, #fff); }
+.bp-slot.fill { box-shadow: inset 0 -5px 0 var(--fc); }
+.bp-st { box-shadow: 0 4px 0 #c9d0db, 0 0 0 3px var(--fc) inset; align-content: center; gap: 2px; }
+.bp-st b { justify-self: center; font-size: 11px; color: #fff; background: var(--fc); border-radius: 6px; padding: 1px 7px; }
+.bp-st.drag { box-shadow: 0 12px 24px #1d243344, 0 0 0 3px var(--fc) inset; }
