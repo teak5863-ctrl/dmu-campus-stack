@@ -256,3 +256,5 @@ h1 span::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -
 .pin-wrap.selected .pin circle { animation: pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 #campus.has-selection .pin-wrap:not(.selected) { filter: saturate(.35) brightness(1.08); }
 .pin-wrap.locked-b { filter: grayscale(1) brightness(1.1); }
+.theme-ico { pointer-events: none; }
+.theme-ico > g { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff); }

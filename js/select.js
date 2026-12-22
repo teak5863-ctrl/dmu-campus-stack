@@ -106,6 +106,43 @@
   const along = (p, q, t, up) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - up];
   const quad = (p, q, t0, t1, v0, v1) => `M${along(p, q, t0, v0)}L${along(p, q, t1, v0)}L${along(p, q, t1, v1)}L${along(p, q, t0, v1)}Z`;
 
+
+  // 건물이 뭐 하는 곳인지 글 없이 알 수 있게, 옥상(또는 옆)에 올리는 테마 그림. 전부 코드로 직접 그렸어요.
+  const K = 'stroke="#1d2433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const ICON = {
+    doc: `<rect x="-20" y="-26" width="36" height="46" rx="3" fill="#fff" ${K}/><path d="M-13-14h22M-13-5h22M-13 4h14" ${K} fill="none"/><circle cx="14" cy="14" r="12" fill="#e0525b" ${K}/><path d="M8 14l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    books: `<rect x="-26" y="8" width="52" height="13" rx="3" fill="#e0525b" ${K}/><rect x="-22" y="-6" width="46" height="14" rx="3" fill="#2f7fe0" ${K}/><rect x="-25" y="-20" width="48" height="14" rx="3" fill="#ffb02e" ${K}/><path d="M-18 14h34M-14 1h30M-17-13h32" stroke="#ffffffaa" stroke-width="2.5"/>`,
+    openbook: `<path d="M0-12C-10-20-22-20-28-16v32c6-4 18-4 28 4 10-8 22-8 28-4v-32c-6-4-18-4-28 4z" fill="#fff" ${K}/><path d="M0-12v32" ${K}/><path d="M-22-6c5-2 11-2 16 1M-22 2c5-2 11-2 16 1M6-5c5-3 11-3 16-1M6 3c5-3 11-3 16-1" stroke="#8b93a3" stroke-width="2" fill="none"/>`,
+    chart: `<rect x="-26" y="-24" width="52" height="48" rx="6" fill="#fff" ${K}/><rect x="-18" y="4" width="8" height="12" fill="#23a26d" ${K}/><rect x="-5" y="-4" width="8" height="20" fill="#23a26d" ${K}/><rect x="8" y="-12" width="8" height="28" fill="#23a26d" ${K}/><path d="M-18-6L-4-14 4-10 18-20" stroke="#e0525b" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M12-21h7v7" stroke="#e0525b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    cocktail: `<path d="M-22-20h44L0 4z" fill="#ff8fb1" ${K}/><path d="M0 4v18M-12 22h24" ${K}/><circle cx="12" cy="-24" r="6" fill="#4fb06a" ${K}/><path d="M-16-14h32" stroke="#ffffffaa" stroke-width="3"/>`,
+    monitor: `<rect x="-28" y="-24" width="56" height="38" rx="5" fill="#2b2f36" ${K}/><rect x="-22" y="-18" width="44" height="26" rx="2" fill="#33d6c8"/><path d="M-10-10l-6 5 6 5M10-10l6 5-6 5M3-13l-6 16" stroke="#1d2433" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-8 14l-4 10h24l-4-10" fill="#8b93a3" ${K}/>`,
+    bolt: `<path d="M6-28L-18 4h14l-6 24 26-34H2l6-22z" fill="#ffd43b" ${K}/>`,
+    robot: `<path d="M0-30v8" ${K}/><circle cx="0" cy="-31" r="4" fill="#e0525b" ${K}/><rect x="-22" y="-22" width="44" height="34" rx="8" fill="#dfe6ee" ${K}/><circle cx="-9" cy="-6" r="5" fill="#33d6c8" ${K}/><circle cx="9" cy="-6" r="5" fill="#33d6c8" ${K}/><path d="M-8 5h16" ${K}/><rect x="-26" y="-12" width="4" height="12" rx="2" fill="#8b93a3" ${K}/><rect x="22" y="-12" width="4" height="12" rx="2" fill="#8b93a3" ${K}/><rect x="-14" y="12" width="28" height="12" rx="3" fill="#8b93a3" ${K}/>`,
+    gear: `<path d="M-4-26h8l2 7 6 3 7-4 6 6-4 7 3 6 7 2v8l-7 2-3 6 4 7-6 6-7-4-6 3-2 7h-8l-2-7-6-3-7 4-6-6 4-7-3-6-7-2v-8l7-2 3-6-4-7 6-6 7 4 6-3z" transform="scale(.9)" fill="#ffb02e" ${K}/><circle r="8" fill="#fff" ${K}/>`,
+    flask: `<path d="M-7-26h14M-5-26v16l-17 28c-2 4 0 8 5 8h34c5 0 7-4 5-8L5-10v-16" fill="#fff" ${K}/><path d="M-15 8h30l6 10c1 3 0 5-3 5h-36c-3 0-4-2-3-5z" fill="#4fd18b"/><circle cx="-3" cy="12" r="2.5" fill="#fff"/><circle cx="6" cy="16" r="2" fill="#fff"/>`,
+    coffee: `<path d="M-10-30c-4 5 4 7 0 12M2-30c-4 5 4 7 0 12" stroke="#8b93a3" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-22-14h36v22c0 9-7 14-18 14s-18-5-18-14z" fill="#fff" ${K}/><path d="M14-8h5c6 0 6 12 0 12h-5" fill="none" ${K}/><path d="M-22-6h36" stroke="#a0522d" stroke-width="5"/><path d="M-28 24h44" ${K}/>`,
+    wrench: `<path d="M-20 22l22-22c-4-9 1-20 12-21l-6 9 4 6 8-2c2 11-10 17-19 12l-21 21c-3 3-9-3-6-6z" fill="#b9c1ce" ${K}/>`,
+    camera: `<rect x="-28" y="-16" width="56" height="38" rx="7" fill="#353b47" ${K}/><path d="M-12-16l4-8h16l4 8" fill="#454b57" ${K}/><circle cx="0" cy="3" r="13" fill="#9fd8ff" ${K}/><circle cx="-4" cy="-1" r="4" fill="#fff"/><circle cx="20" cy="-9" r="3" fill="#ff6b6b"/>`,
+    frame: `<rect x="-26" y="-22" width="52" height="44" rx="3" fill="#ffd28a" ${K}/><rect x="-18" y="-14" width="36" height="28" fill="#bfe6ff"/><path d="M-18 14l11-14 8 9 6-6 11 11z" fill="#4fb06a"/><circle cx="9" cy="-6" r="4" fill="#ffd43b"/>`,
+    ruler: `<path d="M-26 24V-26l50 50z" fill="#ffd43b" ${K}/><path d="M-16 14v-14l14 14z" fill="#fff" ${K}/><path d="M-26-14h6M-26-4h6M-26 6h6M-14 24v-6M-4 24v-6M6 24v-6" stroke="#1d2433" stroke-width="2"/>`,
+    house: `<path d="M-24 0L0-22 24 0" fill="#e0525b" ${K}/><rect x="-18" y="-2" width="36" height="26" fill="#fff" ${K}/><rect x="-5" y="8" width="10" height="16" fill="#8a5a3b" ${K}/><rect x="-14" y="4" width="7" height="7" fill="#9fd8ff" stroke="#1d2433" stroke-width="2"/>`,
+    burger: `<path d="M-26-4c0-14 12-20 26-20s26 6 26 20z" fill="#f2a23a" ${K}/><path d="M-12-14v.1M0-17v.1M12-14v.1" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M-28 0h56" stroke="#4fb06a" stroke-width="6" stroke-linecap="round"/><rect x="-26" y="3" width="52" height="8" rx="4" fill="#8a4b2a" ${K}/><path d="M-26 14h52c0 7-6 10-12 10h-28c-6 0-12-3-12-10z" fill="#f2a23a" ${K}/>`,
+    moon: `<path d="M8-26a24 24 0 1 0 18 34A20 20 0 0 1 8-26z" fill="#ffe27a" ${K}/><path d="M14-22h8l-8 8h8M22-34h6l-6 6h6" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+  // [그림, x, y, 크기, 바닥에 둘지] (x, y는 지도 바닥 좌표, 옥상이면 건물 높이만큼 위로 올라가요)
+  const THEME_ICONS = {
+    1: [["doc", 1012, 322, 0.95]],
+    "1-lib": [["books", 730, 452, 0.85], ["openbook", 852, 410, 0.85]],
+    2: [["chart", 925, 128, 0.9], ["cocktail", 1062, 212, 0.85]],
+    3: [["monitor", 585, 268, 1.0], ["bolt", 790, 205, 0.95]],
+    4: [["robot", 454, 318, 0.9], ["gear", 512, 470, 0.7], ["flask", 572, 470, 0.75, true]],
+    5: [["coffee", 448, 206, 0.7], ["wrench", 546, 193, 0.65]],
+    6: [["camera", 125, 242, 1.0], ["frame", 330, 232, 0.95]],
+    7: [["ruler", 30, 62, 0.6], ["house", 118, 128, 0.8, true]],
+    8: [["burger", 428, 466, 0.85, true]],
+    9: [["moon", 74, 470, 0.8, true]],
+  };
+
   drawable.forEach((b) => {
     const n = Math.max(3, aboveCount(b));
     const h = n * FLOOR_PX + 6;
@@ -183,6 +220,11 @@
     // 번호 핀: 건물 위 따로 겹 (다른 건물에 가려지지 않게)
     const [lx, ly] = b.map.label;
     const pw = el("g", { class: "pin-wrap" + (isLocked ? " locked-b" : ""), "data-id": b.id }, pinLayer);
+    (THEME_ICONS[b.id] || []).forEach(([k, x, y, sc, onGround]) => {
+      const ig = el("g", { class: "theme-ico", transform: `translate(${x},${y - (onGround ? 18 : h + 6)}) scale(${sc * 1.25})` }, pw);
+      el("ellipse", { cx: 3, cy: 30, rx: 22, ry: 6, fill: "#0003" }, ig);
+      const inner = el("g", {}, ig); inner.innerHTML = ICON[k];
+    });
     const pin = el("g", { class: "pin", transform: `translate(${lx},${ly - h - 4})` }, pw);
     el("circle", { r: 24, fill: b.color }, pin);
     const t = el("text", {}, pin); t.textContent = b.badge || b.id;
