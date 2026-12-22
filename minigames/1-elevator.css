@@ -50,3 +50,23 @@
   box-shadow: 0 0 0 4px #ffb02e, 0 0 0 7px #fff1b8, 0 0 22px 8px #ffd86b; }
 .ev-btn.wrong { background: radial-gradient(circle at 50% 38%, #ffb3b3, var(--bad)); box-shadow: 0 0 0 4px #b8323a, 0 0 0 7px #ffd0d0; }
 .ev-btn.none { box-shadow: 0 0 0 4px #8a94a6, 0 0 0 7px #c9d0db; }
+/* 안내판 줄이 두 줄로 넘어가도 잘리지 않게 + 넓은 화면에서 버튼이 너무 커지지 않게 */
+.ev-board { grid-template-rows: auto repeat(9, minmax(min-content, 1fr)); overflow: auto; }
+.ev-row { min-height: min-content; padding-top: 3px; padding-bottom: 3px; }
+.ev-row b { align-self: stretch; }
+.ev-pad { grid-template-columns: repeat(5, minmax(0, 64px)); justify-content: center; gap: 12px 14px; }
+.ev-btn { min-height: 0; width: 100%; }
+/* 키가 작은 화면: 버튼·말풍선을 줄여서 안내판 9줄이 다 보이게 */
+@media (max-height: 720px) {
+  .ev-wrap { gap: 5px; }
+  .ev-goal { font-size: 12px; padding: 2px 10px; }
+  .ev-bubble { padding: 6px 10px; font-size: 15px; }
+  .ev-bubble small { font-size: 12px; margin-top: 2px; }
+  .ev-face { width: 48px; height: 48px; font-size: 30px; }
+  .ev-board { padding: 5px; gap: 2px; }
+  .ev-board-title { font-size: 11px; }
+  .ev-row { padding-top: 1px; padding-bottom: 1px; }
+  .ev-row span { font-size: 10.5px; }
+  .ev-pad { grid-template-columns: repeat(5, minmax(0, 46px)); gap: 10px 12px; padding: 8px; }
+  .ev-btn { font-size: 15px; }
+}
