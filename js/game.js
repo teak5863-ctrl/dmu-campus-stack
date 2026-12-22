@@ -355,7 +355,7 @@
     im.onload = () => {
       const c = document.createElement("canvas"); c.width = im.width * 2; c.height = im.height;
       const g = c.getContext("2d"); g.drawImage(im, 0, 0); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(im, 0, 0);
-      TEX[key] = { c, h: im.height };
+      TEX[key] = { c, im, h: im.height };
     };
     im.src = src;
   }
@@ -382,13 +382,14 @@
   }
   function drawGround() {
     // 먼 학교 건물 (흐릿하게)
-    [[-0.32, 0.22, 120, "#c4d9e8"], [-0.06, 0.16, 150, "#b7cfe2"], [0.7, 0.2, 135, "#c4d9e8"], [0.9, 0.13, 92, "#b7cfe2"], [1.08, 0.22, 118, "#c4d9e8"]]
+    if (!TEX.ground) [[-0.32, 0.22, 120, "#c4d9e8"], [-0.06, 0.16, 150, "#b7cfe2"], [0.7, 0.2, 135, "#c4d9e8"], [0.9, 0.13, 92, "#b7cfe2"], [1.08, 0.22, 118, "#c4d9e8"]]
       .forEach(([x, w, h, c]) => farBuilding(x * W, w * W, h, c));
-    if (TEX.ground) { // 제미나이 바닥 그림 (가로로 반복)
-      const t = TEX.ground, k = (H * 0.32) / t.h;
-      ctx.save(); ctx.translate(0, -t.h * k * 0.42); ctx.scale(k, k);
-      ctx.fillStyle = ctx.createPattern(t.c, "repeat-x"); ctx.fillRect(-W * 2 / k, 0, W * 5 / k, t.h); ctx.restore();
-      ctx.fillStyle = "#8cc25a"; ctx.fillRect(-W * 2, t.h * k * 0.58, W * 5, H * 3);
+    if (TEX.ground) { // 제미나이 바닥 그림: 지평선(그림 속 y 249)을 땅 높이에 맞추고, 받침대는 코드로 그려요
+      const im = TEX.ground.im, k = (W * 1.3) / im.width, top = -249 * k, left = W / 2 - (im.width * k) / 2;
+      ctx.drawImage(im, left, top, im.width * k, im.height * k);
+      // 그림 아래쪽은 마지막 줄을 늘려서 이어 붙이기 (끝에 축소될 때 빈 곳 없게)
+      ctx.drawImage(im, 0, im.height - 2, im.width, 2, left, top + im.height * k - 1, im.width * k, H * 3);
+      ctx.fillStyle = "#93c45e"; ctx.fillRect(-W * 2, 0, left + W * 2 + 1, H * 3); ctx.fillRect(left + im.width * k - 1, 0, W * 3, H * 3);
       return;
     }
     // 잔디 (지도와 같은 색)
@@ -452,8 +453,9 @@
     const tex = !ground && TEX[fc.kind === "booksUnder" ? "books" : fc.kind];
     if (tex) {
       ctx.save(); roundRect(x, y, w, h, 0); ctx.clip();
-      const k = h / tex.h; ctx.translate(ox, y); ctx.scale(k, k);
-      ctx.fillStyle = ctx.createPattern(tex.c, "repeat-x"); ctx.fillRect((x - ox) / k - 2, 0, w / k + 4, tex.h);
+      const k = h / tex.h, shift = Math.floor(hash(lv, 99) * tex.c.width); // 층마다 무늬 시작점을 다르게
+      ctx.translate(ox, y); ctx.scale(k, k); ctx.translate(-shift, 0);
+      ctx.fillStyle = ctx.createPattern(tex.c, "repeat-x"); ctx.fillRect((x - ox) / k + shift - 2, 0, w / k + 4, tex.h);
       ctx.restore();
       if (fc.kind === "booksUnder") { ctx.fillStyle = "#1d243355"; ctx.fillRect(x, y, w, h); }
     } else if (fc.kind === "books" || fc.kind === "booksUnder") drawBooks(x, y, w, h, lv, ox, fc.kind === "booksUnder");
