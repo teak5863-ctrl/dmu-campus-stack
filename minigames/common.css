@@ -114,3 +114,5 @@ button:focus-visible, a:focus-visible { outline: 3px solid #3d8bfd; outline-offs
   linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #fff), #fff 140px) ; background-repeat: repeat-x; background-size: 46px 38px, 54px 44px, 40px 50px, auto; }
 .mg-result .mg-sheet.win .mg-emoji { animation: mgFloat 1.6s ease-in-out infinite; }
 .mg-b7 .tr-badge.count { background: #fff; color: #1f4f8a; }
+/* 문장마다 줄바꿈 (../js/linebreak.js) */
+.mg-sub, .mg-how li, .mg-learn, .mg-next { white-space: pre-line; word-break: keep-all; }

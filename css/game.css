@@ -112,3 +112,6 @@ h1, h2 { margin: 10px 0 4px; font-size: 28px; font-weight: 900; letter-spacing: 
 @keyframes countPop { from { transform: scale(.4); opacity: 0; } }
 .btn.start { font-size: 20px; letter-spacing: .04em; min-height: 56px; }
 .record select:disabled { background: #eef2f7; color: #5a6478; }
+
+/* 문장마다 줄바꿈 (js/linebreak.js) · 낱말 중간에서 끊기지 않게 */
+.sub, .fine, .lb-fine { white-space: pre-line; word-break: keep-all; }
