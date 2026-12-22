@@ -163,8 +163,8 @@ window.DMU_BUILDINGS = [
     },
     floors: [
       { label: "B1", rooms: ["스마트융합제작 실습실"] },
-      { label: "1F", rooms: ["튜터링 카페", "PD Lab Star", "실습실", "발효식품분석실험실"] },
-      { label: "2F", rooms: ["실험실습실", "바이오미생물/단백질분석 실험실"] },
+      { label: "1F", rooms: ["튜터링 카페", "PD Lab Star", "실습실 (발효식품분석)"] },
+      { label: "2F", rooms: ["실험실습실 (바이오미생물 · 단백질분석)"] },
       { label: "3F", rooms: ["DM Lab"] }
     ]
   },
@@ -206,7 +206,7 @@ window.DMU_BUILDINGS = [
       label: [48, 108]
     },
     floors: [
-      { label: "B1", rooms: ["실험실습실", "구조재료실험실"] },
+      { label: "B1", rooms: ["실험실습실 (구조재료실험)"] },
       { label: "1F", rooms: ["전산실습실", "실험실습실", "강의실", "출력실"] },
       { label: "2F", rooms: ["동아리실", "강의실", "실험실습실", "모형제작실", "설계실"] },
       { label: "3F", rooms: ["생활환경공학부 사무실 (건축, 실내, 시각, AR·VR)", "교수연구실"] },
