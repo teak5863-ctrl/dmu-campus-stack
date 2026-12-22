@@ -26,8 +26,8 @@ window.DMU_BUILDINGS = [
   {
     id: 1,
     name: "1호관",
-    game: "minigames/1-stamp.html",
-    gameName: "서류 도장 릴레이",
+    game: "minigames/1-elevator.html",
+    gameName: "민원 엘리베이터",
     nickname: "대학본부",
     color: "#e0525b",
     summary: "총장실부터 학생서비스센터, 취업지원센터까지 학교 살림이 모인 정문 쪽 10층 건물이에요.",
