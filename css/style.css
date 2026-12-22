@@ -250,3 +250,9 @@ h1 span::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -
 .home-link:active { transform: translateY(2px); box-shadow: 0 0 0 2px #1a4f9c33; }
 .credit { line-height: 1.6; }
 .data-note { white-space: pre-line; max-width: 520px; margin: 10px auto 6px; padding: 8px 14px; border-radius: 12px; background: #ffffff1a; border: 1px dashed currentColor; font-size: 12.5px; line-height: 1.55; opacity: .9; word-break: keep-all; }
+/* 번호 핀 (건물 위 별도 겹) */
+.pin-wrap { cursor: pointer; transition: transform .35s cubic-bezier(.3,1.6,.5,1), filter .25s; }
+.pin-wrap.selected { transform: translateY(-14px); }
+.pin-wrap.selected .pin circle { animation: pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#campus.has-selection .pin-wrap:not(.selected) { filter: saturate(.35) brightness(1.08); }
+.pin-wrap.locked-b { filter: grayscale(1) brightness(1.1); }
