@@ -334,10 +334,11 @@
     const pp = fit ? fromImg(fit.pin) : [lx, ly - h - 4];
     const pin = el("g", { class: "pin", transform: `translate(${pp[0]},${pp[1]})${fit ? " scale(.85)" : ""}` }, pw);
     el("circle", { r: 24, fill: b.color }, pin);
-    const t = el("text", {}, pin); t.textContent = b.badge || b.id;
+    const t = el("text", {}, pin); t.textContent = fit && b.id === "1-lib" ? "📖" : b.badge || b.id;
+    if (fit && b.id === "1-lib") t.setAttribute("class", "pin-emoji");
     if (isLocked) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "🔒";
     else if (PG.isCleared(b.id)) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "✅";
-    if (b.badge) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "📖";
+    if (b.badge && !fit) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "📖";
     const nm = el("text", { y: 42, class: "pin-name" }, pin); nm.textContent = b.name;
     pw.addEventListener("click", () => select(b.id));
     pins[b.id] = pw;
