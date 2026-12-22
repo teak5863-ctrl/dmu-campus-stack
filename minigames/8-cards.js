@@ -34,7 +34,7 @@
       let open = [], lock = true, pairs = 0, peek = -1;
       cards.forEach((c) => {
         const b = h("button", "cd"); b.type = "button"; b.setAttribute("aria-label", "카드 뒤집기");
-        const inn = h("div", "in"), back = h("div", "b", "?"), face = h("div", "f");
+        const inn = h("div", "in"), back = h("div", "b", "8"), face = h("div", "f");
         face.style.setProperty("--fc", FLOOR_COLOR[c.floor]);
         face.append(h("b", null, c.floor), h("i", null, c.icon), h("span", null, c.name));
         inn.append(back, face); b.appendChild(inn); c.el = b;

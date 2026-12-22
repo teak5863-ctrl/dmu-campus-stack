@@ -64,22 +64,47 @@
         const c = Math.floor((e.clientX - r.left) / (r.width / L.n)), rr = Math.floor((e.clientY - r.top) / (r.height / L.n));
         return c >= 0 && rr >= 0 && c < L.n && rr < L.n ? [rr, c] : null;
       }
+      let tAnim = 0;
+      ctx.onTick((dt) => { tAnim += dt; if (done.some(Boolean)) draw(); });
       function draw() {
         g.clearRect(0, 0, size, size);
-        g.strokeStyle = "#ffffff14"; g.lineWidth = 1;
+        // 기판: 칸마다 구리 패드 + 옅은 격자
+        g.strokeStyle = "#ffffff12"; g.lineWidth = 1;
         for (let i = 1; i < L.n; i++) { g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, size); g.moveTo(0, i * cell); g.lineTo(size, i * cell); g.stroke(); }
+        g.fillStyle = "#c9a24a33";
+        for (let r = 0; r < L.n; r++) for (let c = 0; c < L.n; c++) { g.beginPath(); g.arc(c * cell + cell / 2, r * cell + cell / 2, cell * 0.07, 0, Math.PI * 2); g.fill(); }
         const ctr = (c) => [c[1] * cell + cell / 2, c[0] * cell + cell / 2];
+        const line = (p) => { g.beginPath(); p.forEach((c, k) => { const [x, y] = ctr(c); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+        g.lineCap = g.lineJoin = "round";
         paths.forEach((p, i) => {
           if (p.length < 2) return;
-          g.strokeStyle = L.pairs[i][3]; g.lineWidth = cell * 0.32; g.lineCap = g.lineJoin = "round";
-          if (done[i]) { g.shadowColor = L.pairs[i][3]; g.shadowBlur = 14; }
-          g.beginPath(); p.forEach((c, k) => { const [x, y] = ctr(c); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+          const col = L.pairs[i][3];
+          // 전선: 어두운 테두리 → 색 → 가운데 하이라이트
+          g.strokeStyle = "#0008"; g.lineWidth = cell * 0.40; line(p);
+          if (done[i]) { g.shadowColor = col; g.shadowBlur = 18; }
+          g.strokeStyle = col; g.lineWidth = cell * 0.30; line(p);
           g.shadowBlur = 0;
+          g.strokeStyle = "#ffffff66"; g.lineWidth = cell * 0.07; line(p);
+          // 다 이은 선에는 전기가 흘러가는 빛 알갱이
+          if (done[i]) {
+            const n = p.length - 1;
+            for (let k = 0; k < 2; k++) {
+              const f = ((tAnim * 2.2 + k * n / 2) % n), a = Math.floor(f), b = Math.min(n, a + 1), u = f - a;
+              const [x1, y1] = ctr(p[a]), [x2, y2] = ctr(p[b]);
+              g.fillStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 10;
+              g.beginPath(); g.arc(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, cell * 0.08, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
+            }
+          }
         });
-        L.pairs.forEach((p) => {
+        L.pairs.forEach((p, i) => {
           [p[4], p[5]].forEach((c, k) => {
-            const [x, y] = ctr(c);
-            g.fillStyle = p[3]; g.beginPath(); g.arc(x, y, cell * 0.36, 0, Math.PI * 2); g.fill();
+            const [x, y] = ctr(c), R = cell * 0.36;
+            // 단자: 그림자 → 은색 링 → 색 → 반사광
+            g.fillStyle = "#0007"; g.beginPath(); g.arc(x, y + 3, R + 2, 0, Math.PI * 2); g.fill();
+            g.fillStyle = done[i] ? "#fff6c2" : "#d6dce6"; g.beginPath(); g.arc(x, y, R + 3, 0, Math.PI * 2); g.fill();
+            const gr = g.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R);
+            gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.35, p[3]); gr.addColorStop(1, p[3]);
+            g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
             g.fillStyle = "#1d2433"; g.textAlign = "center"; g.textBaseline = "middle";
             g.font = k ? `${Math.round(cell * 0.36)}px system-ui, sans-serif` : `900 ${Math.round(cell * 0.26)}px system-ui, sans-serif`;
             g.fillText(k ? p[2] : p[0], x, y + 1);

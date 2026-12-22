@@ -18,3 +18,10 @@
 .tr-badge.count { background: #2f5fa8; color: #fff; }
 .tr-badge.ok { background: #23a26d; color: #fff; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }
 .tr-badge.no { background: #e0525b; color: #fff; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }
+
+/* ===== 디테일 꾸미기 ===== */
+.tr-board canvas { border: 3px solid #e8eef7; box-shadow: 0 0 0 2px #2f5fa855, 0 12px 26px #0006; }
+.tr-sec { border: 2px solid #4a3627; box-shadow: 0 6px 14px #0005, inset 0 1px 0 #ffffff30; background: linear-gradient(180deg, #7a5c45, #5b4332); }
+.tr-row b { background: linear-gradient(180deg, #b29b88, #8a7462); }
+.tr-row.done b { background: linear-gradient(180deg, #3cc488, #1f8f5c); }
+.tr-bar .mg-btn:not(.primary) { background: #ffffffe6; }

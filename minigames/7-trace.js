@@ -77,10 +77,20 @@
           g.setLineDash(phase === "judge" ? [8, 8] : []); g.strokeStyle = phase === "judge" ? "#2f5fa8" : "#2f5fa8"; g.lineWidth = phase === "judge" ? 4 : 6;
           path(outline(), true); g.setLineDash([]);
         }
+        // 연필 선: 그림자 → 주황 선 → 가운데 밝은 줄
+        g.shadowColor = "#ff7a4588"; g.shadowBlur = 6;
         g.strokeStyle = "#ff7a45"; g.lineWidth = 6;
+        strokes.forEach((s) => path(s, false));
+        g.shadowBlur = 0; g.strokeStyle = "#ffd2b8"; g.lineWidth = 1.5;
         strokes.forEach((s) => path(s, false));
         g.fillStyle = "#1d243355"; g.font = `900 ${Math.round(W * 0.07)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
         if (phase === "show") g.fillText(FLOORS[fi].f, W / 2, W * 0.5);
+        // 도면 오른쪽 아래 표제란
+        const tw = W * 0.34, th = W * 0.09, tx = W - tw - 8, ty = W - th - 8;
+        g.fillStyle = "#ffffffdd"; g.fillRect(tx, ty, tw, th); g.strokeStyle = "#2f5fa8"; g.lineWidth = 1.5; g.strokeRect(tx, ty, tw, th);
+        g.beginPath(); g.moveTo(tx + tw * 0.38, ty); g.lineTo(tx + tw * 0.38, ty + th); g.stroke();
+        g.fillStyle = "#2f5fa8"; g.font = `900 ${Math.round(th * 0.42)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("7호관", tx + tw * 0.19, ty + th / 2); g.fillText(`${FLOORS[fi].f} 평면도`, tx + tw * 0.69, ty + th / 2);
       }
       // 비슷한 정도 = '도면 선을 얼마나 덮었나'와 '그린 선이 도면 근처에 있나'를 둘 다 따져서(조화평균) %로
       function similarity() {

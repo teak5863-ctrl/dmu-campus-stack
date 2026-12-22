@@ -84,52 +84,88 @@
         draw(worldY);
       });
 
+      const rrect = (x, y, w, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      const BC = (getComputedStyle(document.documentElement).getPropertyValue("--c") || "#2c3e6b").trim();
       function draw(worldY) {
-        const top = worldY - PY();
+        const top = worldY - PY(), now = performance.now() / 1000;
         g.clearRect(0, 0, W, H);
         LEVELS.forEach((L, i) => {
           const y0 = i * FH - top;
           if (y0 > H || y0 + FH < 0) return;
           const under = /^B/.test(L[0]);
-          g.fillStyle = under ? (i % 2 ? "#3a3f55" : "#434962") : (i % 2 ? "#eef2f7" : "#e3e9f1");
-          g.fillRect(0, y0, W, FH);
-          // 층 바닥(슬래브)과 안내판
-          g.fillStyle = under ? "#262a3b" : "#c9d0db"; g.fillRect(0, y0, W, 10);
-          g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--c") || "#2c3e6b";
-          g.fillRect(12, y0 + 18, 58, 34);
+          // 벽: 층마다 살짝 다른 그라데이션
+          const gr = g.createLinearGradient(0, y0, 0, y0 + FH);
+          if (under) { gr.addColorStop(0, i % 2 ? "#3a3f55" : "#434962"); gr.addColorStop(1, i % 2 ? "#2e3246" : "#363b52"); }
+          else { gr.addColorStop(0, i % 2 ? "#f4f7fb" : "#eaf0f7"); gr.addColorStop(1, i % 2 ? "#e6ecf4" : "#dde5ef"); }
+          g.fillStyle = gr; g.fillRect(0, y0, W, FH);
+          // 창문(지상) / 배관(지하)
+          if (!under) {
+            for (let k = 0; k < 3; k++) {
+              const wx = W * 0.08 + k * W * 0.32, wy = y0 + FH * 0.16, ww = W * 0.18, wh = FH * 0.12;
+              const sky = g.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, "#bfe3ff"); sky.addColorStop(1, "#eaf6ff");
+              g.fillStyle = "#b8c2d0"; rrect(wx - 3, wy - 3, ww + 6, wh + 6, 4); g.fill();
+              g.fillStyle = sky; rrect(wx, wy, ww, wh, 3); g.fill();
+              g.fillStyle = "#ffffffaa"; g.fillRect(wx + ww * 0.15, wy + 2, ww * 0.12, wh - 4);
+              g.fillStyle = "#b8c2d0"; g.fillRect(wx + ww / 2 - 1.5, wy, 3, wh);
+            }
+          } else {
+            g.strokeStyle = "#ffffff18"; g.lineWidth = 8; g.beginPath(); g.moveTo(0, y0 + FH * 0.2); g.lineTo(W, y0 + FH * 0.2); g.stroke();
+            g.strokeStyle = "#ffb02e33"; g.lineWidth = 5; g.beginPath(); g.moveTo(0, y0 + FH * 0.26); g.lineTo(W, y0 + FH * 0.26); g.stroke();
+            for (let k = 1; k < 5; k++) { g.fillStyle = "#ffffff22"; g.fillRect(k * W / 5 - 4, y0 + FH * 0.17, 8, FH * 0.12); }
+          }
+          // 바닥 슬래브: 콘크리트 + 그림자
+          g.fillStyle = under ? "#1f2333" : "#b3bcc9"; g.fillRect(0, y0, W, 12);
+          g.fillStyle = under ? "#ffffff14" : "#ffffff80"; g.fillRect(0, y0, W, 2);
+          g.fillStyle = "#00000022"; g.fillRect(0, y0 + 12, W, 5);
+          // 층 안내판
+          g.fillStyle = "#00000033"; rrect(13, y0 + 21, 58, 34, 8); g.fill();
+          g.fillStyle = BC; rrect(12, y0 + 18, 58, 34, 8); g.fill();
+          g.fillStyle = "#ffffff30"; rrect(14, y0 + 20, 54, 12, 6); g.fill();
           g.fillStyle = "#fff"; g.font = "900 20px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
           g.fillText(L[0], 41, y0 + 36);
-          g.fillStyle = under ? "#d7dcef" : "#5a6478"; g.font = "800 13px system-ui, sans-serif"; g.textAlign = "left";
+          g.fillStyle = under ? "#d7dcef" : "#3f4658"; g.font = "800 13px system-ui, sans-serif"; g.textAlign = "left";
           g.fillText(L[1], 80, y0 + 36, W - 92);
           if (L[4]) {
-            g.fillStyle = "#ffb02e"; g.fillRect(W - 128, y0 + FH * 0.62, 128, 28);
+            const by = y0 + FH * 0.62;
+            g.fillStyle = "#00000033"; rrect(W - 136, by + 3, 132, 28, 8); g.fill();
+            g.fillStyle = "#ffb02e"; rrect(W - 138, by, 132, 28, 8); g.fill();
             g.fillStyle = "#1d2433"; g.font = "900 12px system-ui, sans-serif"; g.textAlign = "center";
-            g.fillText(L[4], W - 64, y0 + FH * 0.62 + 14);
+            g.fillText("🚪 " + L[4].replace("→ ", "") + " →", W - 72, by + 14);
           }
-          // 벽 창문
-          g.fillStyle = under ? "#ffffff10" : "#ffffff90";
-          for (let k = 0; k < 3; k++) g.fillRect(W * 0.08 + k * W * 0.32, y0 + FH * 0.18, W * 0.18, FH * 0.08);
         });
         objs.forEach((o) => {
           const y = o.fl * FH + o.y * FH - top, x = o.x * W;
           if (y < -40 || y > H + 40) return;
           if (o.kind === "item") {
             if (o.got) return;
-            g.fillStyle = "#fff3a8"; g.beginPath(); g.arc(x, y, 22, 0, Math.PI * 2); g.fill();
-            g.font = "26px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(o.icon, x, y + 1);
+            const pulse = 1 + Math.sin(now * 5 + o.x * 9) * 0.08;
+            const glow = g.createRadialGradient(x, y, 4, x, y, 34 * pulse);
+            glow.addColorStop(0, "#fff7c2"); glow.addColorStop(0.6, "#ffd86b88"); glow.addColorStop(1, "#ffd86b00");
+            g.fillStyle = glow; g.beginPath(); g.arc(x, y, 34 * pulse, 0, Math.PI * 2); g.fill();
+            g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 21, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = "#ffb02e"; g.lineWidth = 3; g.stroke();
+            g.font = "24px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(o.icon, x, y + 1);
           } else if (o.kind === "cone") {
-            g.fillStyle = "#ff7a1a"; g.beginPath(); g.moveTo(x, y - 24); g.lineTo(x + 18, y + 18); g.lineTo(x - 18, y + 18); g.fill();
+            g.fillStyle = "#00000030"; g.beginPath(); g.ellipse(x + 3, y + 22, 24, 5, 0, 0, Math.PI * 2); g.fill();
+            const cg = g.createLinearGradient(x - 18, 0, x + 18, 0); cg.addColorStop(0, "#ff9a3d"); cg.addColorStop(0.5, "#ff7a1a"); cg.addColorStop(1, "#d95a00");
+            g.fillStyle = cg; g.beginPath(); g.moveTo(x, y - 24); g.lineTo(x + 18, y + 18); g.lineTo(x - 18, y + 18); g.fill();
             g.fillStyle = "#fff"; g.fillRect(x - 9, y - 2, 18, 6);
-            g.fillStyle = "#33384a"; g.fillRect(x - 22, y + 16, 44, 6);
+            g.fillStyle = "#33384a"; rrect(x - 22, y + 15, 44, 7, 3); g.fill();
           } else {
-            g.strokeStyle = "#8a5a3c"; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 16, y + 22); g.lineTo(x, y - 24); g.lineTo(x + 16, y + 22); g.moveTo(x, y - 24); g.lineTo(x, y + 22); g.stroke();
-            g.fillStyle = "#fff"; g.fillRect(x - 15, y - 16, 30, 22); g.fillStyle = "#4dabf7"; g.fillRect(x - 11, y - 12, 10, 8); g.fillStyle = "#ff6b6b"; g.fillRect(x + 1, y - 6, 10, 8);
+            g.fillStyle = "#00000030"; g.beginPath(); g.ellipse(x + 3, y + 24, 22, 5, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = "#8a5a3c"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 16, y + 22); g.lineTo(x, y - 24); g.lineTo(x + 16, y + 22); g.moveTo(x, y - 24); g.lineTo(x, y + 22); g.stroke();
+            g.fillStyle = "#fff"; g.fillRect(x - 15, y - 16, 30, 22); g.strokeStyle = "#d6c3a5"; g.lineWidth = 2; g.strokeRect(x - 15, y - 16, 30, 22);
+            g.fillStyle = "#4dabf7"; g.fillRect(x - 11, y - 12, 10, 8); g.fillStyle = "#ff6b6b"; g.fillRect(x + 1, y - 6, 10, 8);
           }
         });
-        // 캐릭터
+        // 캐릭터: 바람 선 + 그림자 원
         const cx = px * W, cy = PY();
         if (inv <= 0 || Math.floor(inv * 10) % 2) {
-          g.fillStyle = "#ffffff"; g.globalAlpha = 0.6; g.fillRect(cx - 2, cy - 60, 4, 34); g.globalAlpha = 1;
+          g.strokeStyle = "#ffffffcc"; g.lineWidth = 3; g.lineCap = "round";
+          for (let k = -1; k <= 1; k++) { const off = ((now * 220 + k * 37) % 40); g.globalAlpha = 0.7; g.beginPath(); g.moveTo(cx + k * 14, cy - 30 - off); g.lineTo(cx + k * 14, cy - 52 - off); g.stroke(); }
+          g.globalAlpha = 1;
+          const halo = g.createRadialGradient(cx, cy, 6, cx, cy, 30); halo.addColorStop(0, "#ffffffcc"); halo.addColorStop(1, "#ffffff00");
+          g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, 30, 0, Math.PI * 2); g.fill();
           g.font = "34px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🧑‍🎓", cx, cy);
         }
       }
