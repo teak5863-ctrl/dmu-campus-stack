@@ -58,3 +58,59 @@ button:focus-visible, a:focus-visible { outline: 3px solid #3d8bfd; outline-offs
 .mg-count.pop { animation: mgCount .55s cubic-bezier(.3,1.5,.5,1); }
 @keyframes mgCount { from { transform: scale(.4); opacity: 0; } }
 .mg-start { font-size: 20px; letter-spacing: .04em; min-height: 56px; }
+
+/* ===== 꾸미기: 시작 화면 건물 그림 + 호관별 배경 (모두 코드로 그린 것) ===== */
+.mg-hero { position: relative; margin: -20px -18px 6px; padding: 14px 0 0; border-radius: 24px 24px 0 0; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 18%, #fff), #fff 92%); }
+.mg-hero svg { display: block; width: 150px; max-height: 120px; margin: 0 auto; }
+.mg-hero .mg-badge { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; width: 48px; height: 48px; font-size: 24px; border: 3px solid #fff; }
+.mg-deco { position: absolute; font-style: normal; font-size: 30px; filter: drop-shadow(0 3px 0 #1d243322); animation: mgFloat 3s ease-in-out infinite; }
+.mg-deco.d0 { left: 12%; top: 24px; } .mg-deco.d1 { right: 12%; top: 18px; animation-delay: -1s; } .mg-deco.d2 { right: 22%; bottom: 10px; font-size: 22px; animation-delay: -2s; }
+@keyframes mgFloat { 50% { transform: translateY(-6px) rotate(-6deg); } }
+.mg-top { margin: 0 8px; padding-left: 4px; padding-right: 4px; }
+.mg-title { color: var(--cd); }
+
+/* 1호관 대학본부: 건물 외벽 창문 무늬 */
+.mg-b1 { background:
+  repeating-linear-gradient(90deg, transparent 0 34px, #ffffff66 34px 36px),
+  repeating-linear-gradient(0deg, transparent 0 46px, #ffffff66 46px 48px),
+  linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #fff), color-mix(in srgb, var(--c) 10%, #fff)); }
+/* 2호관 칵테일 실습실: 저녁 바 조명 + 전구 줄 */
+.mg-b2 { background:
+  radial-gradient(circle at 10px 6px, #ffd86b 0 4px, transparent 5px) 0 76px / 40px 20px repeat-x,
+  linear-gradient(180deg, #3a2a4a 0%, #7b4b6a 30%, #f6d7c3 62%, #fff4ea 100%); }
+.mg-b2 .mg-title, .mg-b2 .mg-score { color: #fff; } .mg-b2 .mg-title small, .mg-b2 .mg-score small { color: #f3dbe6; }
+/* 3호관 회로: 어두운 기판 + 회로선 */
+.mg-b3 { background:
+  linear-gradient(90deg, transparent 0 23px, #2fd08a22 23px 25px, transparent 25px) 0 0 / 60px 60px,
+  linear-gradient(0deg, transparent 0 35px, #2fd08a22 35px 37px, transparent 37px) 0 0 / 60px 60px,
+  radial-gradient(circle at 24px 36px, #2fd08a55 0 4px, transparent 5px) 0 0 / 60px 60px,
+  linear-gradient(180deg, #0f3d2e, #14273a); }
+.mg-b3 .mg-title, .mg-b3 .mg-score { color: #fff; } .mg-b3 .mg-title small, .mg-b3 .mg-score small, .mg-b3 .cc-info { color: #bfe9d4; }
+/* 4호관 로봇: 공장 바닥 + 아래쪽 안전 줄무늬 */
+.mg-b4 { background:
+  repeating-linear-gradient(135deg, #ffcc33 0 14px, #2b2b2b 14px 28px) bottom / 100% 10px no-repeat,
+  radial-gradient(circle, #3f7a5c22 1.5px, transparent 2px) 0 0 / 16px 16px,
+  linear-gradient(180deg, color-mix(in srgb, var(--c) 25%, #fff), #f1f5f2); }
+/* 6호관 다이빙: 위는 하늘, 아래로 갈수록 지하 */
+.mg-b6 { background: linear-gradient(180deg, #bfe3ff 0%, #e9f3ff 35%, #d9d2c6 75%, #a89a86 100%); }
+/* 7호관 설계도: 청사진 모눈 */
+.mg-b7 { background:
+  linear-gradient(#ffffff22 1px, transparent 1px) 0 0 / 24px 24px,
+  linear-gradient(90deg, #ffffff22 1px, transparent 1px) 0 0 / 24px 24px,
+  linear-gradient(180deg, #1f4f8a, #2f6fb2); }
+.mg-b7 .mg-title, .mg-b7 .mg-score, .mg-b7 .tr-tip { color: #fff; } .mg-b7 .mg-title small, .mg-b7 .mg-score small { color: #cfe3ff; }
+/* 8호관 편의시설: 푸드코트 체크 바닥 + 색종이 */
+.mg-b8 { background:
+  radial-gradient(circle at 20% 30%, #ff8a3d55 0 3px, transparent 4px) 0 0 / 70px 70px,
+  radial-gradient(circle at 70% 60%, #2f7fe055 0 3px, transparent 4px) 0 0 / 90px 90px,
+  radial-gradient(circle at 40% 80%, #23a26d55 0 3px, transparent 4px) 0 0 / 80px 80px,
+  conic-gradient(#ffffff 25%, #f3eefb 0 50%, #ffffff 0 75%, #f3eefb 0) 0 0 / 40px 40px; }
+/* 클리어 화면: 색종이 */
+.mg-result .mg-sheet.win { background:
+  radial-gradient(circle, #ff7a45 0 3px, transparent 4px) 10px 8px / 46px 38px,
+  radial-gradient(circle, #2f7fe0 0 3px, transparent 4px) 30px 20px / 54px 44px,
+  radial-gradient(circle, #ffc93c 0 3px, transparent 4px) 4px 30px / 40px 50px,
+  linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #fff), #fff 140px) ; background-repeat: repeat-x; background-size: 46px 38px, 54px 44px, 40px 50px, auto; }
+.mg-result .mg-sheet.win .mg-emoji { animation: mgFloat 1.6s ease-in-out infinite; }
+.mg-b7 .tr-badge.count { background: #fff; color: #1f4f8a; }

@@ -6,6 +6,28 @@
   const $ = (s, el = document) => el.querySelector(s);
   const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
+  /* ---------- 시작 화면 그림: 그 호관 층수만큼 코드로 그린 작은 건물 ---------- */
+  const THEME = { 1: ["📋", "🛗", "🏛️"], 2: ["🍹", "🍋", "🧊"], 3: ["⚡", "💡", "🔌"], 4: ["🤖", "⚙️", "🔧"], 5: ["☕", "🛠️", "⭐"], 6: ["🎨", "📷", "🏋️"], 7: ["📐", "✏️", "🏗️"], 8: ["🍱", "🏪", "☕"] };
+  function hero(B) {
+    const wrap = h("div", "mg-hero");
+    const n = Math.max(1, (B.floors || []).length), under = (B.floors || []).filter((f) => /^B/.test(f.label)).length;
+    const fh = Math.min(16, 104 / n), W = 96, top = 14, gy = top + (n - under) * fh;
+    let svg = `<svg viewBox="0 0 160 ${Math.ceil(top + n * fh + 6)}" aria-hidden="true">`;
+    svg += `<rect x="0" y="${gy}" width="160" height="${n * fh}" fill="#00000018"/>`;
+    svg += `<rect x="${80 - W / 2 - 4}" y="${top - 6}" width="${W + 8}" height="8" rx="3" fill="var(--cd)"/>`;
+    for (let i = 0; i < n; i++) {
+      const y = top + i * fh, ug = i >= n - under;
+      svg += `<rect x="${80 - W / 2}" y="${y}" width="${W}" height="${fh - 1.5}" fill="${ug ? "var(--cd)" : "var(--c)"}" opacity="${ug ? 0.75 : 1}"/>`;
+      const wn = 5, ww = (W - 12) / wn;
+      for (let k = 0; k < wn; k++) svg += `<rect x="${80 - W / 2 + 6 + k * ww + 1.5}" y="${y + fh * 0.22}" width="${ww - 3}" height="${fh * 0.5}" rx="1" fill="${(i * 3 + k) % 4 ? "#fff" : "#ffe27a"}" opacity=".9"/>`;
+    }
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+    wrap.appendChild(h("span", "mg-badge", B.badge || B.id));
+    (THEME[B.id] || []).forEach((e, i) => wrap.appendChild(h("i", `mg-deco d${i}`, e)));
+    return wrap;
+  }
+
   /* ---------- 소리 (Web Audio로 직접 합성) ---------- */
   let actx = null, muted = false;
   try { muted = localStorage.getItem("dmu-mute") === "1"; } catch (e) {}
@@ -37,7 +59,7 @@
       document.documentElement.style.setProperty("--c", B.color);
       document.title = `${B.name} · ${opt.name} | DMU 캠퍼스 쌓기`;
       const root = $("#mg");
-      root.className = "mg";
+      root.className = `mg mg-b${B.id}`;
       root.innerHTML = `
         <header class="mg-top">
           <a class="mg-icon" href="../index.html#${B.id}" aria-label="캠퍼스 지도로">←</a>
@@ -59,7 +81,7 @@
 
       // 시작 안내
       const intro = $(".mg-intro .mg-sheet", root);
-      intro.append(h("span", "mg-badge", B.badge || B.id), h("h1", null, opt.name), h("p", "mg-sub", `${B.name} · ${B.nickname}`));
+      intro.append(hero(B), h("h1", null, opt.name), h("p", "mg-sub", `${B.name} · ${B.nickname}`));
       const how = h("ol", "mg-how"); opt.how.forEach((t) => how.appendChild(h("li", null, t))); intro.appendChild(how);
       if (opt.learnHint) intro.appendChild(h("p", "mg-learn", `🎓 ${opt.learnHint}`));
       if (PG && PG.isCleared(B.id)) intro.appendChild(h("p", "mg-next", "✅ 이미 클리어한 호관이에요. 연습 삼아 다시 해 봐요!"));
@@ -139,7 +161,7 @@
 
       function showResult(win, msg) {
         const s = $(".mg-result .mg-sheet", root);
-        s.innerHTML = "";
+        s.innerHTML = ""; s.classList.toggle("win", !!win);
         s.append(h("p", "mg-emoji", win ? "🎉" : "😅"), h("h2", null, win ? `${B.name} 클리어!` : "아쉬워요!"), h("p", "mg-sub", msg || ""));
         const nine = (window.DMU_BUILDINGS || []).find((b) => b.unlock);
         if (win && nine && PG) {
