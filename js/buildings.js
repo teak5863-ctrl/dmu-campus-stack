@@ -26,8 +26,8 @@ window.DMU_BUILDINGS = [
   {
     id: 1,
     name: "1호관",
-    game: "minigames/1-elevator.html",
-    gameName: "민원 엘리베이터",
+    game: "minigames/1-stamp.html",
+    gameName: "서류 도장 릴레이",
     nickname: "대학본부",
     color: "#e0525b",
     summary: "총장실부터 학생서비스센터, 취업지원센터까지 학교 살림이 모인 정문 쪽 10층 건물이에요.",
@@ -194,8 +194,8 @@ window.DMU_BUILDINGS = [
   {
     id: 7,
     name: "7호관",
-    game: "minigames/7-blueprint.html",
-    gameName: "도면 완성하기",
+    game: "minigames/7-trace.html",
+    gameName: "설계도 따라 그리기",
     nickname: "건축 · 실내건축 · 시각디자인",
     color: "#6b4f3a",
     summary: "건축과, 실내건축디자인과, 시각디자인과가 모형 만들고 설계하는 건물이에요.",
