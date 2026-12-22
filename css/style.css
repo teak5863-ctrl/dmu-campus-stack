@@ -242,3 +242,10 @@ h1 span::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -
   padding: 3px 10px; border-radius: 999px; box-shadow: 0 2px 0 #c4501f; letter-spacing: .05em; }
 .lb-open { box-shadow: 0 4px 0 #0005; }
 .credit-logo { display: none; } body.has-logo .credit-logo { display: inline; } body.has-logo .credit-nologo { display: none; }
+.logo-link { display: block; border-radius: 8px; }
+.logo-link:hover .logo { filter: brightness(1.08); }
+.home-link { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 10px 18px; border-radius: 999px; background: #fff; color: #1a4f9c;
+  font-weight: 900; font-size: 15px; text-decoration: none; box-shadow: 0 0 0 2px #1a4f9c33, 0 4px 0 #1a4f9c33; }
+.home-link:hover { background: #eef5ff; }
+.home-link:active { transform: translateY(2px); box-shadow: 0 0 0 2px #1a4f9c33; }
+.credit { line-height: 1.6; }
