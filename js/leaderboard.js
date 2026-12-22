@@ -79,6 +79,24 @@
     },
   };
 
+  /* 예시 기록: 아직 진짜 기록이 없는 학과를 화면에서만 한 줄씩 보여줘요 (서버에는 저장하지 않아요).
+   * 진짜 기록은 항상 위에 진짜 순위 번호로, 예시는 그 아래에 "예시" 표시로만 나와요.
+   * 그래서 기록을 남겼을 때 받는 순위와 화면 순위가 어긋나지 않고, 진짜 기록이 들어온 학과의 예시는 바로 사라져요. */
+  const SAMPLE_NICKS = ["쌓기새싹", "층층이", "블록요정", "꼭대기", "한층더", "탑쌓기왕", "구름위", "벽돌장인"];
+  const seed = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const sampleDepts = () => (window.DMU_DEPARTMENTS || []).filter((d) => !/^기타/.test(d));
+  const sampleFloors = (d) => 4 + (seed(d) % 15); // 4~18층
+  function withSamples(rows, kind) {
+    const real = rows.map((r, i) => ({ ...r, rk: i + 1 }));
+    const have = new Set(rows.map((r) => r.dept));
+    const extra = sampleDepts().filter((d) => !have.has(d)).map((d) => kind === "players"
+      ? { nick: SAMPLE_NICKS[seed(d) % SAMPLE_NICKS.length], dept: d, year: "예시 기록", floors: sampleFloors(d), sample: true }
+      : { dept: d, floors: sampleFloors(d), players: 0, top: sampleFloors(d), sample: true })
+      .sort((a, b) => b.floors - a.floors || a.dept.localeCompare(b.dept, "ko"));
+    return [...real, ...extra];
+  }
+  const rankCell = (r) => (r.sample ? `<span class="rk sample-rk">예시</span>` : `<span class="rk">${r.rk <= 3 ? ["🥇", "🥈", "🥉"][r.rk - 1] : r.rk}</span>`);
+
   window.DMU_LB = {
     backend: O && O.enabled ? online : local,
     submit: (rec) => window.DMU_LB.backend.submit(rec),
@@ -86,5 +104,6 @@
     profile: () => window.DMU_LB.backend.profile(),
     depts: () => window.DMU_LB.backend.depts(),
     isLocal: () => window.DMU_LB.backend.name === "local",
+    withSamples, rankCell,
   };
 })();
