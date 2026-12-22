@@ -259,3 +259,15 @@ h1 span::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -
 .theme-ico { pointer-events: none; }
 .theme-ico > g { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff); }
 .plaza-label { font-size: 15px; fill: #3f6b2e; }
+/* ===== AI 일러스트 지도 모드 ===== */
+#campus.img-map > g:first-of-type { display: none; } /* 코드로 그린 바닥 */
+#campus.img-map .bldg .lift, #campus.img-map .bldg .shadow { display: none; }
+#campus.img-map .bldg .hit { fill: transparent; stroke: transparent; stroke-width: 5; stroke-linejoin: round; transition: fill .25s, stroke .25s; }
+#campus.img-map .bldg:hover .hit, #campus.img-map .bldg:focus-visible .hit { stroke: #ffffffcc; fill: #ffffff22; }
+#campus.img-map .bldg.selected .hit { stroke: #fff; fill: color-mix(in srgb, var(--bc) 22%, transparent); animation: hitGlow 1.4s ease-in-out infinite; }
+@keyframes hitGlow { 50% { stroke: var(--bc); } }
+#campus.img-map .bldg.selected { filter: drop-shadow(0 0 6px #fff); }
+#campus.img-map.has-selection .bldg:not(.selected) { filter: none; }
+#campus.img-map .bldg.locked-b { filter: none; }
+#campus.img-map .bldg.locked-b .hit { fill: #4b5563a6; stroke: #4b5563; stroke-dasharray: 8 6; }
+#campus.img-map .pin-wrap.selected { transform: translateY(-8px); }

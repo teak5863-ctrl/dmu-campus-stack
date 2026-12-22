@@ -4,7 +4,24 @@
   const buildings = window.DMU_BUILDINGS || [];
   const svg = document.getElementById("campus");
   const chips = document.getElementById("chips");
-  const FLOOR_PX = 9; // 지상 1층당 건물 높이(px)
+  const FLOOR_PX = 9;
+  // 메인 지도 그림: Google Gemini가 우리 바탕 그림(코드로 그린 지도)을 보고 다시 그린 일러스트예요.
+  // null 로 바꾸면 예전처럼 코드로 그린 지도로 바로 돌아가요.
+  const MAP_IMG = "img/campus-map.webp?v=1";
+  // 그림 속 실제 건물 자리 (그림을 1376px 폭으로 줄였을 때 픽셀 좌표). 누르는 영역과 번호 핀 위치예요.
+  const IMG_FIT = {
+    7: { hit: [[45,88],[106,72],[152,222],[108,292],[62,170]], pin: [40, 172] },
+    6: { hit: [[120,262],[490,262],[492,398],[125,410]], pin: [300, 402] },
+    5: { hit: [[518,246],[692,244],[692,300],[600,322],[518,322]], pin: [705, 262] },
+    3: { hit: [[612,330],[1000,210],[1032,245],[1030,335],[648,442],[615,395]], pin: [740, 425] },
+    2: { hit: [[1022,148],[1170,120],[1200,140],[1290,290],[1282,375],[1240,385],[1180,250],[1050,262],[1022,250]], pin: [1100, 270] },
+    4: { hit: [[520,345],[592,325],[662,560],[660,640],[600,665],[548,560]], pin: [690, 610] },
+    1: { hit: [[1025,390],[1080,330],[1215,318],[1232,360],[1228,560],[1130,592],[1040,582],[1025,470]], pin: [1255, 520] },
+    "1-lib": { hit: [[845,505],[960,450],[1055,530],[1030,612],[880,668],[838,600]], pin: [820, 655] },
+    8: { hit: [[418,550],[500,550],[502,655],[422,657]], pin: [460, 672] },
+    9: { hit: [[22,585],[100,572],[108,688],[30,692]], pin: [128, 640] },
+  };
+  const fromImg = ([x, y]) => [x * 1220 / 1376 - 40, y * 1220 / 1376 - 86]; // 지상 1층당 건물 높이(px)
 
   const el = (tag, attrs = {}, parent) => {
     const n = document.createElementNS(SVG, tag);
@@ -30,6 +47,10 @@
   el("stop", { offset: "0", "stop-color": "#c7e6a9" }, grad);
   el("stop", { offset: "1", "stop-color": "#a8d48a" }, grad);
 
+  if (MAP_IMG) {
+    svg.classList.add("img-map");
+    el("image", { href: MAP_IMG, x: -40, y: -86, width: 1220, height: 686.25, preserveAspectRatio: "none", class: "map-img" }, svg);
+  }
   const ground = el("g", {}, svg);
   const site = [[-15,10],[155,0],[160,185],[400,175],[670,160],[940,0],[975,5],[1080,150],[1150,300],[1075,350],[1050,405],[770,545],[280,532],[-10,420],[15,345],[70,282]];
   el("polygon", { points: pts(site.map(([x, y]) => [x, y + 10])), fill: "#7fae63" }, ground); // 두께감
@@ -149,7 +170,9 @@
   });
 
   // 출입구 표시 (학교 홈페이지 캠퍼스맵 기준 위치)
-  const gates = [["정문", 1095, 318], ["남문", 815, 530], ["서문", 300, 528], ["후문", 408, 135]];
+  const gates = MAP_IMG
+    ? [["정문", 1135, 318], ["남문", 815, 548], ["서문", 300, 545], ["후문", 380, 128]]
+    : [["정문", 1095, 318], ["남문", 815, 530], ["서문", 300, 528], ["후문", 408, 135]];
   const gateLayer = el("g", { "pointer-events": "none" });
   gates.forEach(([name, x, y], i) => {
     const gate = el("g", { transform: `translate(${x},${y})` }, gateLayer);
@@ -234,6 +257,8 @@
     const g = el("g", { class: "bldg" + (isLocked ? " locked-b" : "") + (b.hidden ? " hidden-b" : ""), tabindex: 0, role: "button", "aria-label": `${b.name} ${b.nickname}`, "data-id": b.id }, layer);
 
     el("polygon", { class: "shadow", points: pts(base.map(([x, y]) => [x + 10, y + 8])), fill: "#0003" }, g);
+    const fit = MAP_IMG && IMG_FIT[b.id];
+    if (fit) el("polygon", { class: "hit", points: pts(fit.hit.map(fromImg)), style: `--bc:${b.color}` }, g);
     const lift = el("g", { class: "lift" }, g);
 
     // 벽: 각 변마다, 뒤쪽 벽부터
@@ -301,12 +326,13 @@
     // 번호 핀: 건물 위 따로 겹 (다른 건물에 가려지지 않게)
     const [lx, ly] = b.map.label;
     const pw = el("g", { class: "pin-wrap" + (isLocked ? " locked-b" : ""), "data-id": b.id }, pinLayer);
-    (THEME_ICONS[b.id] || []).forEach(([k, x, y, sc, onGround]) => {
+    if (!fit) (THEME_ICONS[b.id] || []).forEach(([k, x, y, sc, onGround]) => {
       const ig = el("g", { class: "theme-ico", transform: `translate(${x},${y - (onGround ? 18 : h + 6)}) scale(${sc * 1.25})` }, pw);
       el("ellipse", { cx: 3, cy: 30, rx: 22, ry: 6, fill: "#0003" }, ig);
       const inner = el("g", {}, ig); inner.innerHTML = ICON[k];
     });
-    const pin = el("g", { class: "pin", transform: `translate(${lx},${ly - h - 4})` }, pw);
+    const pp = fit ? fromImg(fit.pin) : [lx, ly - h - 4];
+    const pin = el("g", { class: "pin", transform: `translate(${pp[0]},${pp[1]})${fit ? " scale(.85)" : ""}` }, pw);
     el("circle", { r: 24, fill: b.color }, pin);
     const t = el("text", {}, pin); t.textContent = b.badge || b.id;
     if (isLocked) el("text", { x: 17, y: -17, class: "pin-sub" }, pin).textContent = "🔒";
