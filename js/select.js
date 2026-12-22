@@ -37,6 +37,9 @@
 
   // 길 (도형으로 단순화)
   const road = { fill: "none", stroke: "#f3ead7", "stroke-width": 22, "stroke-linecap": "round", "stroke-linejoin": "round" };
+  const roadEdge = { ...road, stroke: "#d9ccb0", "stroke-width": 27 };
+  [[[110,290],[400,282],[420,262],[600,160]], [[420,262],[555,505],[760,505],[1040,400]], [[560,320],[900,240],[1060,220]], [[115,500],[350,520]]]
+    .forEach((r) => el("polyline", { points: pts(r), ...roadEdge }, ground));
   el("polyline", { points: pts([[110,290],[400,282],[420,262],[600,160]]), ...road }, ground);
   el("polyline", { points: pts([[420,262],[555,505],[760,505],[1040,400]]), ...road }, ground);
   el("polyline", { points: pts([[560,320],[900,240],[1060,220]]), ...road }, ground);
@@ -55,8 +58,86 @@
   const fl = el("text", { x: 260, y: 328, "text-anchor": "middle", class: "map-label field-label" }, ground);
   fl.textContent = "운동장";
 
+
+  /* ---------- 학교 홈페이지 캠퍼스맵 · 건물 사진을 보고 그린 바깥 풍경 ---------- */
+  const H = (tag, a, parent = ground) => el(tag, a, parent);
+  const pave = el("pattern", { id: "pave", width: 12, height: 12, patternUnits: "userSpaceOnUse", patternTransform: "rotate(-16)" }, defs);
+  el("rect", { width: 12, height: 12, fill: "#ece6da" }, pave);
+  el("path", { d: "M0 0.5H12M0.5 0V12M6 6.5H12", stroke: "#d4cbb9", "stroke-width": 1 }, pave);
+  const wood = el("pattern", { id: "deck", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(-16)" }, defs);
+  el("rect", { width: 6, height: 6, fill: "#c98d55" }, wood);
+  el("path", { d: "M0 0.5H6", stroke: "#a86f3d", "stroke-width": 1 }, wood);
+
+  // 잔디광장: 3호관 앞 넓은 돌길 광장 + 가운데 타원 잔디 + 네모 잔디밭
+  const plazaG = H("g", { class: "plaza" });
+  H("polygon", { points: pts([[562,336],[862,250],[888,332],[598,418]]), fill: "url(#pave)", stroke: "#cfc4ae", "stroke-width": 2, "stroke-linejoin": "round" }, plazaG);
+  // 3호관 입구로 이어지는 진한 무늬 길
+  H("polygon", { points: pts([[680,276],[716,266],[752,370],[716,380]]), fill: "#bfb4a0", opacity: 0.55 }, plazaG);
+  [0.25, 0.5, 0.75].forEach((t) => {
+    const x1 = 680 + (752 - 680) * t, y1 = 276 + (370 - 276) * t;
+    H("polygon", { points: pts([[x1 - 2, y1 + 1], [x1 + 38, y1 - 10], [x1 + 41, y1 - 4], [x1 + 1, y1 + 7]]), fill: "#8f8576", opacity: 0.6 }, plazaG);
+  });
+  const lawnPatch = (cx, cy, w, hgt) => {
+    const c = Math.cos(-0.286), sn = Math.sin(-0.286);
+    const pt = (dx, dy) => [cx + dx * c - dy * sn, cy + dx * sn + dy * c];
+    H("polygon", { points: pts([pt(-w / 2, -hgt / 2), pt(w / 2, -hgt / 2), pt(w / 2, hgt / 2), pt(-w / 2, hgt / 2)]), fill: "#8fcf6d", stroke: "#6fae55", "stroke-width": 2 }, plazaG);
+    H("polygon", { points: pts([pt(-w / 2 + 3, -hgt / 2 + 3), pt(w / 2 - 3, -hgt / 2 + 3), pt(w / 2 - 3, -hgt / 2 + 6), pt(-w / 2 + 3, -hgt / 2 + 6)]), fill: "#ffffff25" }, plazaG);
+  };
+  lawnPatch(625, 352, 70, 34); lawnPatch(818, 296, 66, 34); lawnPatch(645, 392, 60, 22); lawnPatch(835, 336, 56, 22);
+  H("ellipse", { cx: 728, cy: 326, rx: 58, ry: 25, transform: "rotate(-16 728 326)", fill: "#9ad97a", stroke: "#6fae55", "stroke-width": 3 }, plazaG);
+  H("ellipse", { cx: 728, cy: 326, rx: 44, ry: 17, transform: "rotate(-16 728 326)", fill: "none", stroke: "#ffffff55", "stroke-width": 1.5, "stroke-dasharray": "4 4" }, plazaG);
+  const pl = H("text", { x: 728, y: 331, "text-anchor": "middle", class: "map-label plaza-label", transform: "rotate(-16 728 326)" }, plazaG);
+  pl.textContent = "잔디광장";
+  // 네모 화분에 심은 나무 (광장 가장자리)
+  const planterTree = (x, y, c = "#6aad52", r = 10) => {
+    H("rect", { x: x - 8, y: y - 2, width: 16, height: 9, rx: 1.5, fill: "#5f6670", stroke: "#3f454d", "stroke-width": 1 });
+    H("rect", { x: x - 1.5, y: y - 8, width: 3, height: 8, fill: "#8a5a3b" });
+    H("circle", { cx: x, cy: y - 12, r, fill: shade(c, -0.15) });
+    H("circle", { cx: x - 2, cy: y - 14, r: r * 0.75, fill: c });
+  };
+  [[585,340],[650,321],[770,286],[838,262],[612,412],[700,386],[790,358],[872,332]].forEach(([x, y]) => planterTree(x, y));
+  // 동그랗게 다듬은 소나무
+  const pine = (x, y) => {
+    H("ellipse", { cx: x + 3, cy: y + 6, rx: 9, ry: 3.5, fill: "#0002" });
+    [[0, 0, 8], [-5, -6, 6], [4, -7, 6], [0, -12, 5]].forEach(([dx, dy, r]) => H("circle", { cx: x + dx, cy: y + dy, r, fill: "#3f7d3a", stroke: "#2f5f2c", "stroke-width": 1 }));
+  };
+  [[683,300],[752,280],[668,390],[742,368]].forEach(([x, y]) => pine(x, y));
+
+  // 4호관 앞 시계탑 + 낮은 생울타리
+  H("polyline", { points: pts([[492,300],[552,490]]), fill: "none", stroke: "#4f8f3e", "stroke-width": 6, "stroke-linecap": "round" });
+  const clock = H("g", { transform: "translate(560,372)" });
+  H("ellipse", { cx: 3, cy: 2, rx: 6, ry: 2.5, fill: "#0003" }, clock);
+  H("rect", { x: -2, y: -34, width: 4, height: 34, fill: "#6b7385" }, clock);
+  H("circle", { cx: 0, cy: -38, r: 7, fill: "#fff", stroke: "#3f454d", "stroke-width": 2 }, clock);
+  H("path", { d: "M0-38v-4M0-38l3 2", stroke: "#1d2433", "stroke-width": 1.4, fill: "none", "stroke-linecap": "round" }, clock);
+
+  // 농구장 (운동장 왼쪽)
+  const court = H("g", { transform: "translate(76,300)" });
+  H("rect", { x: 0, y: 0, width: 48, height: 70, rx: 3, fill: "#d98c5f" }, court);
+  H("rect", { x: 4, y: 4, width: 40, height: 62, fill: "#4f8fcf", stroke: "#fff", "stroke-width": 1.5 }, court);
+  H("line", { x1: 4, y1: 35, x2: 44, y2: 35, stroke: "#fff", "stroke-width": 1.5 }, court);
+  H("circle", { cx: 24, cy: 35, r: 6, fill: "none", stroke: "#fff", "stroke-width": 1.5 }, court);
+  H("path", { d: "M12 4a12 12 0 0 0 24 0M12 66a12 12 0 0 1 24 0", fill: "none", stroke: "#fff", "stroke-width": 1.5 }, court);
+  H("rect", { x: 20, y: 1, width: 8, height: 3, fill: "#ff7a45" }, court);
+  H("rect", { x: 20, y: 66, width: 8, height: 3, fill: "#ff7a45" }, court);
+  const cl = H("text", { x: 100, y: 384, "text-anchor": "middle", class: "map-label" });
+  cl.textContent = "농구장";
+
+  // 도서관 옆 나무 데크 쉼터 (철제 지붕, 흰 테이블, 좁은 연못, 큐브 의자)
+  const deck = H("g", { transform: "translate(-34,14)" });
+  H("polygon", { points: pts([[648,452],[712,434],[726,474],[662,492]]), fill: "url(#deck)", stroke: "#8a5a2b", "stroke-width": 2, "stroke-linejoin": "round" }, deck);
+  H("polygon", { points: pts([[652,480],[716,462],[718,468],[654,486]]), fill: "#7cc4e8", stroke: "#4f8fb8", "stroke-width": 1 }, deck);
+  [[668,452],[684,447],[700,443],[674,466],[690,461],[706,456]].forEach(([x, y]) => { H("circle", { cx: x, cy: y, r: 3.2, fill: "#fff", stroke: "#b9c1ce", "stroke-width": 0.8 }, deck); });
+  H("polygon", { points: pts([[650,440],[714,422],[728,462],[664,480]]), fill: "#dfe6ee44", stroke: "#8b93a3", "stroke-width": 1.5 }, deck);
+  [[650,440],[714,422],[728,462],[664,480]].forEach(([x, y]) => H("line", { x1: x, y1: y, x2: x, y2: y + 12, stroke: "#8b93a3", "stroke-width": 1.5 }, deck));
+  [[640,500],[672,500],[734,482]].forEach(([x, y]) => { H("rect", { x: x - 4, y: y - 4, width: 8, height: 7, fill: "#c9ced6", stroke: "#8b93a3", "stroke-width": 0.8 }, deck); });
+
+  // 1호관 앞 계단 + 화분 나무 (단풍 하나)
+  [0, 1, 2].forEach((k) => H("polygon", { points: pts([[922 - k * 2, 440 + k * 3], [952 + k * 2, 432 + k * 3], [953 + k * 2, 434.5 + k * 3], [923 - k * 2, 442.5 + k * 3]]), fill: k % 2 ? "#d9d2c4" : "#ece6da", stroke: "#bfb4a0", "stroke-width": 0.6 }));
+  planterTree(898, 462, "#e9894a", 10); planterTree(978, 444, "#6aad52", 10);
+
   // 나무
-  const trees = [[20,30],[120,20],[140,60],[30,320],[40,360],[110,480],[160,292],[600,300],[595,350],[600,400],[560,450],[620,470],[700,250],[760,233],[820,215],[905,75],[1060,230],[1090,270],[1110,300],[970,445],[760,520],[870,515],[930,480],[700,335],[640,410],[180,520],[230,525]];
+  const trees = [[20,30],[120,20],[140,60],[30,320],[40,360],[110,480],[160,292],[560,450],[700,250],[760,233],[820,215],[905,75],[1060,230],[1090,270],[1110,300],[970,445],[760,520],[870,515],[930,480],[180,520],[230,525]];
   const treeG = el("g", {}, ground);
   trees.forEach(([x, y], i) => {
     const r = 11 + (i % 3) * 2, c = i % 2 ? "#5d9b48" : "#6aad52";

@@ -258,3 +258,4 @@ h1 span::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -
 .pin-wrap.locked-b { filter: grayscale(1) brightness(1.1); }
 .theme-ico { pointer-events: none; }
 .theme-ico > g { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff); }
+.plaza-label { font-size: 15px; fill: #3f6b2e; }
