@@ -1,6 +1,6 @@
 /* 2호관 · 칵테일 실습실 (무알코올 목업 칵테일 바)
  * 손님 주문을 보고 잔 → 얼음 → 재료(붓기) → 만드는 법 → 가니시를 직접 골라 만들어 서빙해요.
- * 뒤로 갈수록 레시피가 숨겨져서 레시피북을 보고 기억해서 만들어야 해요.
+ * 주문한 칵테일 레시피가 화면 위에 계속 보여서, 외우지 않고 보면서 만들면 돼요.
  */
 (function () {
   const ING = {
@@ -34,7 +34,7 @@
     how: [
       "2호관 1층 칵테일 실습실! 손님 주문대로 무알코올 칵테일을 직접 만들어요",
       "잔 → 얼음 → 재료 → 만드는 법 → 가니시 순서로 골라요. 재료는 병을 고르고 '붓기'를 꾹 눌러 눈금만큼 부어요",
-      "3번째 손님부터는 레시피가 숨겨져요! 📖 레시피북을 보면 되지만 손님은 기다려 주지 않아요",
+      "📝 레시피는 화면 위에 계속 보여요. 외울 필요 없이 보면서 만들면 돼요!",
       `손님 ${ROUNDS}명에게 별 ${NEED}개 이상 받으면 클리어`,
     ],
     learnHint: "2호관 1층엔 칵테일 실습실이 있어요! 손님들이 3층 경영학부, 4층 교수학습지원센터 · 스튜디오실, 5층 자유전공학과에서 찾아와요.",
@@ -54,13 +54,7 @@
       const actions = h("div", "kt-actions");
       root.append(cust, recipe, bar, tabs, panel, actions);
       area.appendChild(root);
-      const book = h("div", "kt-book"); book.hidden = true; area.appendChild(book);
 
-      // 레시피북
-      const bookIn = h("div", "in"); bookIn.appendChild(h("h3", null, "📖 칵테일 실습실 레시피북"));
-      const ul = h("ul"); RECIPES.forEach((r) => { const li = h("li"); li.append(h("b", null, r.name), document.createTextNode(recipeText(r))); ul.appendChild(li); });
-      const closeB = h("button", "mg-btn primary", "닫고 계속 만들기"); closeB.type = "button"; closeB.addEventListener("click", () => { book.hidden = true; });
-      bookIn.append(ul, closeB); book.appendChild(bookIn);
 
       // 탭
       const TABS = [["glass", "잔"], ["ice", "얼음"], ["pour", "재료"], ["method", "만드는 법"], ["garnish", "가니시"]];
@@ -86,10 +80,7 @@
         say.append(document.createTextNode(`"${cur.name}" 한 잔 주세요!`), h("small", null, `${fr[0]} ${fr[1]}에서 왔어요 · 손님 ${round + 1}/${ROUNDS}`));
         cust.append(h("div", "kt-face", FACES[round % FACES.length]), say, h("span", "kt-tag", fr[0]));
         recipe.innerHTML = "";
-        const showFull = round < 2;
-        recipe.appendChild(h("p", null, showFull ? `📝 ${recipeText(cur)}` : `📝 ${cur.name} · 레시피는 기억나요? 모르면 레시피북!`));
-        const bk = h("button", null, "📖 레시피북"); bk.type = "button"; bk.addEventListener("click", () => { book.hidden = false; });
-        recipe.appendChild(bk);
+        recipe.appendChild(h("p", null, `📝 ${recipeText(cur)}`));
         newGlass();
       }
 
@@ -231,7 +222,7 @@
         setTimeout(() => {
           card.remove(); busy = false;
           round++;
-          if (round >= ROUNDS) { stars >= NEED ? ctx.win(`손님 ${ROUNDS}명에게 별 ${stars}개를 받았어요! 칵테일 실습실 에이스 🍹`) : ctx.lose(`별 ${stars}개 · ${NEED}개가 필요해요. 레시피북을 잘 보고 다시!`); return; }
+          if (round >= ROUNDS) { stars >= NEED ? ctx.win(`손님 ${ROUNDS}명에게 별 ${stars}개를 받았어요! 칵테일 실습실 에이스 🍹`) : ctx.lose(`별 ${stars}개 · ${NEED}개가 필요해요. 레시피를 잘 보고 다시!`); return; }
           if (stars + (ROUNDS - round) * 3 < NEED) { ctx.lose(`별 ${stars}개 · 남은 손님으로는 ${NEED}개를 못 채워요. 다시 도전!`); return; }
           nextCustomer();
         }, st === 3 ? 1300 : 2300);
