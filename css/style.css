@@ -274,3 +274,6 @@ h1 span::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -
 .pin .pin-emoji { font-size: 24px; }
 /* 그림 지도에서는 N 표시를 가운데 위로 (가운데 위 빈 곳, 건물 안 가리게) */
 .map-card:has(#campus.img-map)::after { right: auto; left: 50%; translate: -50% 0; }
+#campus .extra-label { pointer-events: none; }
+#campus .extra-label rect { fill: #ffffffd9; stroke: #8b93a3; stroke-width: 1.5; }
+#campus .extra-label text { font-size: 17px; font-weight: 800; fill: #5a6478; }
