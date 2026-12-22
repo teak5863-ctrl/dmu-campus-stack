@@ -609,10 +609,11 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let lastMe = null, tab = "players";
   async function renderBoard() {
+    let sampleShown = false;
     const ol = $("board");
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === tab));
     if (tab === "players") {
-      const rows = LB.withSamples(await LB.players(50), "players");
+      const { rows, hasSample } = await LB.board("players"); sampleShown = hasSample;
       ol.innerHTML = rows.length ? rows.map((r) => {
         const me = !r.sample && (r.me !== undefined ? r.me : lastMe && r.nick === lastMe.nick && r.dept === lastMe.dept && r.year === lastMe.year);
         return `<li class="${me ? "me" : ""}${r.sample ? " sample" : ""}">${LB.rankCell(r)}
@@ -620,7 +621,7 @@
           <span class="val">${r.floors}층</span></li>`;
       }).join("") : `<li class="empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</li>`;
     } else {
-      const rows = LB.withSamples(await LB.depts(), "depts");
+      const { rows, hasSample } = await LB.board("depts"); sampleShown = hasSample;
       ol.innerHTML = rows.length ? rows.map((r) => {
         const me = !r.sample && lastMe && r.dept === lastMe.dept;
         return `<li class="${me ? "me" : ""}${r.sample ? " sample" : ""}">${LB.rankCell(r)}
@@ -628,7 +629,7 @@
           <span class="val">${r.floors}층<small>합계</small></span></li>`;
       }).join("") : `<li class="empty">아직 기록이 없어요.</li>`;
     }
-    $("boardNotice").textContent = (tab === "depts" ? "학과 순위는 학과 사람들 최고 층수를 모두 더한 값이에요. " : "") + "'예시' 줄은 보여주기용 예시예요. 그 학과에 진짜 기록이 생기면 사라져요. " +
+    $("boardNotice").textContent = (tab === "depts" ? "학과 순위는 학과 사람들 최고 층수를 모두 더한 값이에요. " : "") + (sampleShown ? "'예시' 줄은 보여주기용 예시예요. 그 학과에 진짜 기록이 생기면 사라져요. " : "") +
       (!LB.isLocal() ? "🌐 학교 전체 순위예요." : window.DMU_ONLINE && window.DMU_ONLINE.enabled ? "서버에 연결하지 못해서 이 기기에 남긴 기록만 보여요." : "지금은 프로토타입이라 이 기기에 남긴 기록만 보여요.");
   }
   function openBoard() { $("rankView").hidden = false; renderBoard(); }

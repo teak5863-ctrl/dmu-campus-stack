@@ -86,9 +86,9 @@
   const seed = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const sampleDepts = () => (window.DMU_DEPARTMENTS || []).filter((d) => !/^기타/.test(d));
   const sampleFloors = (d) => 4 + (seed(d) % 15); // 4~18층
-  function withSamples(rows, kind) {
+  // have: 진짜 기록이 있는 학과 (개인 순위는 상위 일부만 받아오니까 학과 순위로 판단해요)
+  function withSamples(rows, kind, have = new Set(rows.map((r) => r.dept))) {
     const real = rows.map((r, i) => ({ ...r, rk: i + 1 }));
-    const have = new Set(rows.map((r) => r.dept));
     const extra = sampleDepts().filter((d) => !have.has(d)).map((d) => kind === "players"
       ? { nick: SAMPLE_NICKS[seed(d) % SAMPLE_NICKS.length], dept: d, year: "예시 기록", floors: sampleFloors(d), sample: true }
       : { dept: d, floors: sampleFloors(d), players: 0, top: sampleFloors(d), sample: true })
@@ -105,5 +105,12 @@
     depts: () => window.DMU_LB.backend.depts(),
     isLocal: () => window.DMU_LB.backend.name === "local",
     withSamples, rankCell,
+    // 순위표 한 화면 분량: 진짜 기록 + 예시. hasSample이 false면 예시 안내 문구도 숨겨요.
+    async board(kind) {
+      const depts = await window.DMU_LB.depts();
+      const real = kind === "players" ? await window.DMU_LB.players(50) : depts;
+      const rows = withSamples(real, kind, new Set(depts.map((d) => d.dept)));
+      return { rows, hasSample: rows.some((r) => r.sample) };
+    },
   };
 })();

@@ -525,11 +525,12 @@
   try { me = JSON.parse(localStorage.getItem("dmu-me") || "null"); } catch (e) {}
   let tab = "players";
   async function render() {
+    let sampleShown = false;
     document.querySelectorAll(".lb-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
     const ol = $("lbBoard");
     ol.innerHTML = `<li class="empty">불러오는 중…</li>`;
     if (tab === "players") {
-      const rows = LB.withSamples(await LB.players(50), "players");
+      const { rows, hasSample } = await LB.board("players"); sampleShown = hasSample;
       ol.innerHTML = rows.length ? rows.map((r) => {
         const mine = !r.sample && (r.me !== undefined ? r.me : me && r.nick === me.nick && r.dept === me.dept && r.year === me.year);
         return `<li class="${r.sample ? "sample" : ""}"${mine ? ' style="background:#fff6d6"' : ""}>${LB.rankCell(r)}
@@ -537,12 +538,12 @@
           <span class="val">${r.floors}층</span></li>`;
       }).join("") : `<li class="empty">아직 기록이 없어요. 9호관을 열고 첫 기록의 주인공이 되어 보세요!</li>`;
     } else {
-      const rows = LB.withSamples(await LB.depts(), "depts");
+      const { rows, hasSample } = await LB.board("depts"); sampleShown = hasSample;
       ol.innerHTML = rows.length ? rows.map((r) => `<li class="${r.sample ? "sample" : ""}"${!r.sample && me && r.dept === me.dept ? ' style="background:#fff6d6"' : ""}>${LB.rankCell(r)}
           <span class="who"><b>${esc(r.dept)}</b><small>${r.sample ? "예시 기록 · 아직 참가자 없음" : `참가 ${r.players}명 · 최고 ${r.top}층`}</small></span>
           <span class="val">${r.floors}층<small>합계</small></span></li>`).join("") : `<li class="empty">아직 기록이 없어요.</li>`;
     }
-    $("lbNotice").textContent = (tab === "depts" ? "학과 순위는 학과 사람들 최고 층수를 모두 더한 값이에요. " : "") + "'예시' 줄은 보여주기용 예시예요. 그 학과에 진짜 기록이 생기면 사라져요. " +
+    $("lbNotice").textContent = (tab === "depts" ? "학과 순위는 학과 사람들 최고 층수를 모두 더한 값이에요. " : "") + (sampleShown ? "'예시' 줄은 보여주기용 예시예요. 그 학과에 진짜 기록이 생기면 사라져요. " : "") +
       (!LB.isLocal() ? "🌐 학교 전체 순위예요." : window.DMU_ONLINE && window.DMU_ONLINE.enabled ? "서버에 연결하지 못해서 이 기기 기록만 보여요." : "지금은 이 기기에 남긴 기록만 보여요.");
   }
   // 순위표는 지도 화면에 늘 보여요. 좁은 화면 위쪽 버튼은 순위표로 내려가기만 해요.
