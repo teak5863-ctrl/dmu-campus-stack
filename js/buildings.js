@@ -164,7 +164,7 @@ window.DMU_BUILDINGS = [
     floors: [
       { label: "B1", rooms: ["스마트융합제작 실습실"] },
       { label: "1F", rooms: ["튜터링 카페", "PD Lab Star", "실습실", "발효식품분석실험실"] },
-      { label: "2F", rooms: ["실험실습실", "바이오융합공학과", "바이오미생물/단백질분석 실험실"] },
+      { label: "2F", rooms: ["실험실습실", "바이오미생물/단백질분석 실험실"] },
       { label: "3F", rooms: ["DM Lab"] }
     ]
   },
