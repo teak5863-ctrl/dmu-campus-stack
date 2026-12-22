@@ -230,8 +230,8 @@
     frame: `<rect x="-26" y="-22" width="52" height="44" rx="3" fill="#ffd28a" ${K}/><rect x="-18" y="-14" width="36" height="28" fill="#bfe6ff"/><path d="M-18 14l11-14 8 9 6-6 11 11z" fill="#4fb06a"/><circle cx="9" cy="-6" r="4" fill="#ffd43b"/>`,
     ruler: `<path d="M-26 24V-26l50 50z" fill="#ffd43b" ${K}/><path d="M-16 14v-14l14 14z" fill="#fff" ${K}/><path d="M-26-14h6M-26-4h6M-26 6h6M-14 24v-6M-4 24v-6M6 24v-6" stroke="#1d2433" stroke-width="2"/>`,
     house: `<path d="M-24 0L0-22 24 0" fill="#e0525b" ${K}/><rect x="-18" y="-2" width="36" height="26" fill="#fff" ${K}/><rect x="-5" y="8" width="10" height="16" fill="#8a5a3b" ${K}/><rect x="-14" y="4" width="7" height="7" fill="#9fd8ff" stroke="#1d2433" stroke-width="2"/>`,
-    burger: `<path d="M-26-4c0-14 12-20 26-20s26 6 26 20z" fill="#f2a23a" ${K}/><path d="M-12-14v.1M0-17v.1M12-14v.1" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M-28 0h56" stroke="#4fb06a" stroke-width="6" stroke-linecap="round"/><rect x="-26" y="3" width="52" height="8" rx="4" fill="#8a4b2a" ${K}/><path d="M-26 14h52c0 7-6 10-12 10h-28c-6 0-12-3-12-10z" fill="#f2a23a" ${K}/>`,
-    moon: `<path d="M8-26a24 24 0 1 0 18 34A20 20 0 0 1 8-26z" fill="#ffe27a" ${K}/><path d="M14-22h8l-8 8h8M22-34h6l-6 6h6" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    tray: `<rect x="-30" y="-20" width="60" height="42" rx="7" fill="#9fb3c8" ${K}/><rect x="-24" y="-14" width="22" height="16" rx="4" fill="#fff" stroke="#1d2433" stroke-width="2"/><rect x="2" y="-14" width="22" height="16" rx="4" fill="#ffd28a" stroke="#1d2433" stroke-width="2"/><rect x="-24" y="5" width="14" height="11" rx="3" fill="#7ccf6a" stroke="#1d2433" stroke-width="2"/><rect x="-7" y="5" width="14" height="11" rx="3" fill="#ff8a5c" stroke="#1d2433" stroke-width="2"/><circle cx="17" cy="10" r="6" fill="#ffe8b0" stroke="#1d2433" stroke-width="2"/><path d="M-20-8h14M6-8h14" stroke="#ffffffaa" stroke-width="2"/>`,
+    newsign: `<rect x="-28" y="-22" width="56" height="30" rx="6" fill="#7b5cd6" ${K}/><text x="0" y="-1" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" style="font-family:inherit">NEW</text><path d="M-14 8v18M14 8v18" ${K}/><path d="M22-30l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffd43b" stroke="#1d2433" stroke-width="2"/>`,
   };
   // [그림, x, y, 크기, 바닥에 둘지] (x, y는 지도 바닥 좌표, 옥상이면 건물 높이만큼 위로 올라가요)
   const THEME_ICONS = {
@@ -243,8 +243,8 @@
     5: [["coffee", 448, 206, 0.7], ["wrench", 546, 193, 0.65]],
     6: [["camera", 125, 242, 1.0], ["frame", 330, 232, 0.95]],
     7: [["ruler", 30, 62, 0.6], ["house", 118, 128, 0.8, true]],
-    8: [["burger", 428, 466, 0.85, true]],
-    9: [["moon", 74, 470, 0.8, true]],
+    8: [["tray", 428, 466, 0.85, true]],
+    9: [["newsign", 74, 470, 0.8, true]],
   };
 
   drawable.forEach((b) => {
@@ -394,7 +394,7 @@
     $("pNick").textContent = b.nickname;
     $("pSummary").textContent = b.summary;
     $("pNote").hidden = !b.tentative;
-    $("pNote").textContent = b.game === "endless" ? "📝 9호관 층 이름은 아직 임시예요" : "📝 아직 사진으로 확인하지 못한 임시 정보예요";
+    $("pNote").textContent = b.game === "endless" ? "📝 9호관 층 이름은 쌓기 게임용 이름이에요 (실제 층 정보는 아직 없어요)" : "📝 아직 사진으로 확인하지 못한 임시 정보예요";
     $("pTip").hidden = !b.tip;
     $("pTip").textContent = b.tip ? `💡 ${b.tip}` : "";
     $("pUnknown").hidden = !(b.unknownFloor && b.unknownFloor.length);
