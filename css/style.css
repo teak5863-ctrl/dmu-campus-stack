@@ -249,3 +249,4 @@ h1 span::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -
 .home-link:hover { background: #eef5ff; }
 .home-link:active { transform: translateY(2px); box-shadow: 0 0 0 2px #1a4f9c33; }
 .credit { line-height: 1.6; }
+.data-note { white-space: pre-line; max-width: 520px; margin: 10px auto 6px; padding: 8px 14px; border-radius: 12px; background: #ffffff1a; border: 1px dashed currentColor; font-size: 12.5px; line-height: 1.55; opacity: .9; word-break: keep-all; }

@@ -6,7 +6,7 @@
 (function () {
   const SEL = [
     ".lead", ".summary", ".tip", ".note", ".sync-sub", ".save-note", ".sync-msg", ".lb-fine", ".map-hint",
-    ".sub", ".fine",
+    ".sub", ".fine", ".data-note",
     ".mg-sub", ".mg-how li", ".mg-learn", ".mg-next",
   ].join(",");
   // 문장 끝 기호 뒤에 띄어쓰기가 있으면 그 띄어쓰기를 줄바꿈으로 (괄호·따옴표로 닫히는 경우도 포함)
