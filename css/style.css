@@ -216,7 +216,7 @@ h1 span {
 
 /* ===== 동미대 탐험대: 메인 화면 꾸미기 ===== */
 .brand { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 6px; }
-.logo { height: 44px; width: auto; display: block; }
+.logo { height: 40px; width: auto; display: block; }
 .logo[hidden] { display: none; }
 .compass { width: 54px; height: 54px; filter: drop-shadow(0 4px 0 #1d243322); }
 .compass .needle { transform-origin: 32px 32px; animation: compassSwing 4s ease-in-out infinite; }
