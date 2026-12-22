@@ -7,7 +7,7 @@
   const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
   /* ---------- 시작 화면 그림: 그 호관 층수만큼 코드로 그린 작은 건물 ---------- */
-  const THEME = { 1: ["📋", "🛗", "🏛️"], 2: ["🍹", "🍋", "🧊"], 3: ["⚡", "💡", "🔌"], 4: ["🤖", "⚙️", "🔧"], 5: ["☕", "🛠️", "⭐"], 6: ["🎨", "📷", "🏋️"], 7: ["📐", "✏️", "🏗️"], 8: ["🍱", "🏪", "☕"] };
+  const THEME = { 1: ["📋", "🛗", "🏛️"], 2: ["🍹", "🍋", "🧊"], 3: ["⚡", "💡", "🔌"], 4: ["🤖", "⚙️", "🔧"], 5: ["🛠️", "🔩", "📦"], 6: ["🎨", "📷", "🏋️"], 7: ["📐", "✏️", "🏗️"], 8: ["🍱", "🏪", "☕"] };
   function hero(B) {
     const wrap = h("div", "mg-hero");
     const n = Math.max(1, (B.floors || []).length), under = (B.floors || []).filter((f) => /^B/.test(f.label)).length;

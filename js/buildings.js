@@ -151,8 +151,8 @@ window.DMU_BUILDINGS = [
   {
     id: 5,
     name: "5호관",
-    game: "minigames/5-errand.html",
-    gameName: "공강 30분 심부름",
+    game: "minigames/5-maker.html",
+    gameName: "메이커 조립 공방",
     nickname: "튜터링 카페 · 랩",
     color: "#5b8fb8",
     summary: "튜터링 카페와 PD Lab Star, 지하 메이커 실습실이 있는 아담한 건물이에요.",
