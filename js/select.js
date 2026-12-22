@@ -257,7 +257,7 @@
   if (!PG.online()) return;
   const $ = (id) => document.getElementById(id);
   $("syncBox").hidden = false;
-  $("saveNote").innerHTML = "💾 클리어 기록은 이 기기와 학교 서버에 같이 저장돼요. 다른 기기에서는 위 <b>이어하기 코드</b>를 넣어 주세요.";
+  $("saveNote").innerHTML = "💾 클리어 기록은 이 기기와 우리 게임의 온라인 저장 공간에 같이 저장돼요. 다른 기기에서는 위 <b>이어하기 코드</b>를 넣어 주세요.";
   const show = () => { const c = PG.code(false); $("syncCode").textContent = c || "첫 클리어 후 생겨요"; $("syncCode").classList.toggle("none", !c); };
   show();
   $("syncCopy").addEventListener("click", async () => {

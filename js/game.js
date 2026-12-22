@@ -54,7 +54,7 @@
   }
 
   document.documentElement.style.setProperty("--c", B.color);
-  document.title = `DMU 캠퍼스 쌓기 · ${B.name}`;
+  document.title = `동미대 탐험대 · ${B.name}`;
 
   /* ---------- 소리 ---------- */
   let actx = null, muted = false;

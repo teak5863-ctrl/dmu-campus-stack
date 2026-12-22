@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>DMU 캠퍼스 쌓기 · 호관 선택</title>
+  <title>동미대 탐험대 · 호관 선택</title>
   <meta name="claude:search" content="대학 캠퍼스 배치도에서 건물을 골라 정보를 보는 선택 화면이에요. 입체로 그린 건물을 누르면 학과와 시설, 층 수 미리보기가 나와요. 블록 쌓기 웹게임의 첫 화면이에요." />
   <meta name="description" content="동양미래대학교 신입생을 위한 캠퍼스 건물 쌓기 웹게임" />
-  <link rel="stylesheet" href="css/style.css?v=2612220345" />
+  <link rel="stylesheet" href="css/style.css?v=2612220406" />
 </head>
 <body>
   <div class="sky" aria-hidden="true">
@@ -16,7 +16,17 @@
   <main class="app">
     <header class="top">
       <p class="eyebrow">동양미래대학교 신입생 캠퍼스 가이드</p>
-      <h1>캠퍼스 <span>쌓기</span></h1>
+      <div class="brand">
+        <img class="logo" id="schoolLogo" src="img/dmu-logo.png" alt="동양미래대학교" hidden onload="this.hidden=false;document.body.classList.add('has-logo')" />
+        <svg class="compass" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" fill="#fff" stroke="#2b6cb0" stroke-width="4"/>
+          <circle cx="32" cy="32" r="22" fill="none" stroke="#cfe3ff" stroke-width="2" stroke-dasharray="3 4"/>
+          <g class="needle"><path d="M32 8 L39 32 L32 30 L25 32 Z" fill="#e0525b"/><path d="M32 56 L25 32 L32 34 L39 32 Z" fill="#5a6478"/></g>
+          <circle cx="32" cy="32" r="4" fill="#ffd24d" stroke="#1d2433" stroke-width="1.5"/>
+          <text x="32" y="6.5" font-size="7" font-weight="900" text-anchor="middle" fill="#2b6cb0">N</text>
+        </svg>
+      </div>
+      <h1>동미대 <span>탐험대</span></h1>
       <p class="lead">호관마다 다른 미니게임을 깨면서 그 건물 몇 층에 뭐가 있는지 알아봐요. 1~8호관을 모두 깨면 히든 스테이지 9호관 무한 쌓기가 열려요!</p>
       <p class="progress-line" id="progLine"></p>
       <p><button type="button" class="lb-open" id="lbOpen">🏆 9호관 순위표 보기</button></p>
@@ -63,7 +73,7 @@
         <p class="sync-msg" id="syncMsg" aria-live="polite"></p>
       </div>
       <p class="save-note" id="saveNote">💾 클리어 기록은 <b>이 기기 · 이 브라우저</b>에만 저장돼요. 다른 기기나 시크릿 모드로 들어오거나 브라우저 기록을 지우면 1~8호관을 처음부터 다시 깨야 해요.</p>
-      <p>2026 동양미래대학교 바이브 코딩 웹 콘텐츠 공모전 출품작 · 그래픽은 모두 직접 그린 도형이에요</p>
+      <p>2026 동양미래대학교 바이브 코딩 웹 콘텐츠 공모전 출품작 · <span class="credit-nologo">그래픽은 모두 코드로 직접 그린 도형이에요</span><span class="credit-logo">학교 로고를 뺀 그래픽은 모두 코드로 직접 그렸어요</span></p>
     </footer>
   </main>
 
@@ -82,12 +92,12 @@
     </div>
   </section>
 
-  <script src="js/buildings.js?v=2612220345"></script>
-  <script src="js/linebreak.js?v=2612220345"></script>
-  <script src="js/config.js?v=2612220345"></script>
-  <script src="js/online.js?v=2612220345"></script>
-  <script src="js/progress.js?v=2612220345"></script>
-  <script src="js/leaderboard.js?v=2612220345"></script>
-  <script src="js/select.js?v=2612220345"></script>
+  <script src="js/buildings.js?v=2612220406"></script>
+  <script src="js/linebreak.js?v=2612220406"></script>
+  <script src="js/config.js?v=2612220406"></script>
+  <script src="js/online.js?v=2612220406"></script>
+  <script src="js/progress.js?v=2612220406"></script>
+  <script src="js/leaderboard.js?v=2612220406"></script>
+  <script src="js/select.js?v=2612220406"></script>
 </body>
 </html>

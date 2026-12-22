@@ -57,7 +57,7 @@
       const B = ALL.find((b) => String(b.id) === String(opt.id));
       const PG = window.DMU_PROGRESS;
       document.documentElement.style.setProperty("--c", B.color);
-      document.title = `${B.name} · ${opt.name} | DMU 캠퍼스 쌓기`;
+      document.title = `${B.name} · ${opt.name} | 동미대 탐험대`;
       const root = $("#mg");
       root.className = `mg mg-b${B.id}`;
       root.innerHTML = `
