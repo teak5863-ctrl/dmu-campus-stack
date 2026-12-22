@@ -6,7 +6,7 @@
   <title>동미대 탐험대 · 호관 선택</title>
   <meta name="claude:search" content="대학 캠퍼스 배치도에서 건물을 골라 정보를 보는 선택 화면이에요. 입체로 그린 건물을 누르면 학과와 시설, 층 수 미리보기가 나와요. 블록 쌓기 웹게임의 첫 화면이에요." />
   <meta name="description" content="동양미래대학교 신입생을 위한 캠퍼스 건물 쌓기 웹게임" />
-  <link rel="stylesheet" href="css/style.css?v=2612220716" />
+  <link rel="stylesheet" href="css/style.css?v=2612220727" />
 </head>
 <body>
   <div class="sky" aria-hidden="true">
@@ -18,7 +18,7 @@
       <p class="eyebrow">동양미래대학교 신입생 캠퍼스 가이드</p>
       <div class="brand">
         <a class="logo-link" href="https://www.dongyang.ac.kr/" target="_blank" rel="noopener" title="동양미래대학교 홈페이지 (새 탭)">
-          <img class="logo" id="schoolLogo" src="img/dmu-logo.png?v=2612220716" alt="동양미래대학교" hidden onload="this.hidden=false;document.body.classList.add('has-logo')" />
+          <img class="logo" id="schoolLogo" src="img/dmu-logo.png?v=2612220727" alt="동양미래대학교" hidden onload="this.hidden=false;document.body.classList.add('has-logo')" />
         </a>
         <svg class="compass" viewBox="0 0 64 64" aria-hidden="true">
           <circle cx="32" cy="32" r="29" fill="#fff" stroke="#2b6cb0" stroke-width="4"/>
@@ -31,7 +31,7 @@
       <h1>동미대 <span>탐험대</span></h1>
       <p class="lead">호관마다 다른 미니게임을 깨면서 그 건물 몇 층에 뭐가 있는지 알아봐요. 1~8호관을 모두 깨면 히든 스테이지 9호관 무한 쌓기가 열려요!</p>
       <p class="progress-line" id="progLine"></p>
-      <p><button type="button" class="lb-open" id="lbOpen">🏆 9호관 순위표 보기</button></p>
+      <p><button type="button" class="lb-open" id="lbOpen">🏆 9호관 순위표 보기 ↓</button></p>
     </header>
 
     <section class="map-card" aria-label="캠퍼스 배치도">
@@ -67,6 +67,16 @@
       </div>
     </section>
 
+    <section class="rank-card" id="rankCard" aria-labelledby="lbTitle">
+      <h2 id="lbTitle">🏆 9호관 순위표</h2>
+      <div class="lb-tabs" role="tablist">
+        <button type="button" role="tab" class="on" data-tab="players">개인</button>
+        <button type="button" role="tab" data-tab="depts">학과</button>
+      </div>
+      <ol class="lb-board" id="lbBoard"></ol>
+      <p class="lb-fine" id="lbNotice"></p>
+    </section>
+
     <footer class="foot">
       <div class="sync-box" id="syncBox" hidden>
         <p>🔁 <b>이어하기 코드</b> <code id="syncCode">--------</code> <button type="button" id="syncCopy">복사</button></p>
@@ -83,25 +93,13 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <section class="lb-overlay" id="lbView" hidden>
-    <div class="lb-sheet" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
-      <h2 id="lbTitle">🏆 9호관 무한 쌓기 순위표</h2>
-      <div class="lb-tabs" role="tablist">
-        <button type="button" role="tab" class="on" data-tab="players">개인</button>
-        <button type="button" role="tab" data-tab="depts">학과</button>
-      </div>
-      <ol class="lb-board" id="lbBoard"></ol>
-      <p class="lb-fine" id="lbNotice"></p>
-      <button type="button" class="lb-close" id="lbClose">닫기</button>
-    </div>
-  </section>
 
-  <script src="js/buildings.js?v=2612220716"></script>
-  <script src="js/linebreak.js?v=2612220716"></script>
-  <script src="js/config.js?v=2612220716"></script>
-  <script src="js/online.js?v=2612220716"></script>
-  <script src="js/progress.js?v=2612220716"></script>
-  <script src="js/leaderboard.js?v=2612220716"></script>
-  <script src="js/select.js?v=2612220716"></script>
+  <script src="js/buildings.js?v=2612220727"></script>
+  <script src="js/linebreak.js?v=2612220727"></script>
+  <script src="js/config.js?v=2612220727"></script>
+  <script src="js/online.js?v=2612220727"></script>
+  <script src="js/progress.js?v=2612220727"></script>
+  <script src="js/leaderboard.js?v=2612220727"></script>
+  <script src="js/select.js?v=2612220727"></script>
 </body>
 </html>

@@ -546,10 +546,8 @@
     $("lbNotice").textContent = (tab === "depts" ? "학과 순위는 학과 사람들 최고 층수를 모두 더한 값이에요. " : "") +
       (!LB.isLocal() ? "🌐 학교 전체 순위예요." : window.DMU_ONLINE && window.DMU_ONLINE.enabled ? "서버에 연결하지 못해서 이 기기 기록만 보여요." : "지금은 이 기기에 남긴 기록만 보여요.");
   }
-  const close = () => { $("lbView").hidden = true; };
-  $("lbOpen").addEventListener("click", () => { $("lbView").hidden = false; render(); });
-  $("lbClose").addEventListener("click", close);
-  $("lbView").addEventListener("click", (e) => { if (e.target === $("lbView")) close(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  // 순위표는 지도 화면에 늘 보여요. 좁은 화면 위쪽 버튼은 순위표로 내려가기만 해요.
+  $("lbOpen").addEventListener("click", () => { $("rankCard").scrollIntoView({ behavior: "smooth", block: "start" }); render(); });
+  render();
   document.querySelectorAll(".lb-tabs button").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
 })();
