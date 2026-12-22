@@ -11,5 +11,10 @@
 .tr-tip { margin: 0; text-align: center; font-weight: 900; font-size: 14px; color: var(--ink); }
 .tr-board { position: relative; min-height: 0; display: grid; place-items: center; }
 .tr-board canvas { background: #f7fbff; border-radius: 14px; box-shadow: 0 4px 14px #1d24331f; touch-action: none; cursor: crosshair; }
-.tr-meter { height: 12px; background: #e3e7ef; border-radius: 99px; overflow: hidden; }
-.tr-meter i { display: block; height: 100%; background: linear-gradient(90deg, #ffb02e, #ff7a45); transform-origin: left; transform: scaleX(0); transition: transform .15s; }
+.tr-bar { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.tr-bar .mg-btn:disabled { opacity: .45; }
+.tr-badge { position: absolute; top: 10px; right: 10px; font-weight: 900; font-size: 26px; padding: 2px 12px; border-radius: 12px; pointer-events: none; }
+.tr-badge:empty { display: none; }
+.tr-badge.count { background: #2f5fa8; color: #fff; }
+.tr-badge.ok { background: #23a26d; color: #fff; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }
+.tr-badge.no { background: #e0525b; color: #fff; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }

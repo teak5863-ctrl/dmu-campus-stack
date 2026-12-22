@@ -1,7 +1,7 @@
-/* 7호관 · 설계도 따라 그리기
+/* 7호관 · 설계도 외워 그리기
  * 7호관은 건축·실내건축·시각디자인 학과가 쓰는 건물이에요. 그래서 7호관 게임은 '설계도'예요.
- * 점선으로 그려진 층 평면도를 손가락(마우스)으로 따라 그리면 그 층이 완성되고,
- * 그 층의 이름과 시설이 옆 단면도에 하나씩 나타나요. 층 지식은 몰라도 되고, 그리면서 알게 돼요.
+ * 층 평면도를 잠깐 보여줬다가 숨기면, 기억나는 대로 손가락(마우스)으로 그려요.
+ * 원래 도면과 얼마나 비슷한지 %로 채점하고, 통과하면 그 층의 이름과 시설이 단면도에 나타나요.
  */
 (function () {
   // 아래층부터 위층까지. pts: 0~1 좌표로 된 평면도 외곽선(닫힌 도형)
@@ -13,119 +13,142 @@
     { f: "4F", rooms: "설계실 · 강의실 · 동아리실 · 실험실습실", pts: [[.35,.12],[.65,.12],[.65,.35],[.88,.35],[.88,.65],[.65,.65],[.65,.88],[.35,.88],[.35,.65],[.12,.65],[.12,.35],[.35,.35]] },
     { f: "5F", rooms: "통합설계실 · 모형제작실 · 재료실습실 · 전산실습실", pts: [[.12,.15],[.4,.15],[.4,.35],[.65,.35],[.65,.58],[.88,.58],[.88,.85],[.12,.85]] },
   ];
-  const NEED = 0.88;      // 이만큼 덮으면 그 층 완성
-  let built = [];
+  const PASS = 60;        // 이 점수(%) 이상이면 그 층 완성
+  const SHOW = 2.5;       // 도면을 보여주는 시간(초)
+  let built = [], scores = [];
 
   MG.setup({
-    id: "7", name: "설계도 따라 그리기", time: 90, scoreLabel: "완성 층",
+    id: "7", name: "설계도 외워 그리기", time: 150, scoreLabel: "완성 층",
     how: [
-      "점선으로 된 7호관 평면도를 손가락(마우스)으로 꾹 누른 채 따라 그려요",
-      "선을 거의 다 덮으면 그 층 완성! 위에 그 층 이름과 시설이 나타나요",
-      "B1부터 5F까지 6개 층을 다 그리면 클리어 (선 밖으로 많이 벗어나면 시간 -2초)",
+      "7호관 평면도가 2.5초 동안 보였다가 사라져요. 모양을 잘 기억해 두세요",
+      "사라지면 손가락(마우스)으로 기억나는 대로 그리고 '다 그렸어요'를 눌러요",
+      `원래 도면과 ${PASS}% 이상 비슷하면 그 층 완성! 위에 그 층 시설이 나타나요. 못 넘으면 도면을 다시 보여줘요`,
     ],
     learnHint: "7호관은 건축·실내건축·시각디자인 과가 쓰는 건물! 2F·5F 모형제작실, 3F 학부 사무실처럼 설계 수업 공간이 층마다 있어요.",
     start(ctx) {
       const { area, h } = ctx;
-      built = [];
-      let fi = 0, pts = [], covered = [], drawing = false, last = null, offRun = 0, trail = [];
+      built = []; scores = [];
+      // phase: show(외우기) → draw(그리기) → judge(채점 결과)
+      let fi = 0, phase = "show", showLeft = SHOW, strokes = [], cur = null, tries = 0;
 
       const wrap = h("div", "tr-wrap");
       const sec = h("div", "tr-sec");
       const rows = FLOORS.map((F) => { const r = h("div", "tr-row"); r.append(h("b", null, F.f), h("span", null, "？ 아직 몰라요")); return r; }).reverse();
       rows.forEach((r) => sec.appendChild(r));
-      const tip = h("p", "tr-tip", "7호관 B1 평면도를 따라 그려 보세요");
+      const tip = h("p", "tr-tip", "");
       const board = h("div", "tr-board");
       const cv = document.createElement("canvas"); board.appendChild(cv);
-      const meter = h("div", "tr-meter"); const fill = h("i"); meter.appendChild(fill);
-      wrap.append(sec, tip, board, meter); area.appendChild(wrap);
+      const badge = h("div", "tr-badge"); board.appendChild(badge);
+      const bar = h("div", "tr-bar");
+      const clearBtn = h("button", "mg-btn", "🧽 지우기"); clearBtn.type = "button";
+      const doneBtn = h("button", "mg-btn primary", "✔ 다 그렸어요"); doneBtn.type = "button";
+      bar.append(clearBtn, doneBtn);
+      wrap.append(sec, tip, board, bar); area.appendChild(wrap);
       const g = cv.getContext("2d");
       let W = 0, D = 1;
 
       function rowOf(i) { return rows[FLOORS.length - 1 - i]; }
+      function outline() { return FLOORS[fi].pts.map(([x, y]) => [x * W, y * W]); }
       function resize() {
         const r = board.getBoundingClientRect(); W = Math.min(r.width, r.height); D = window.devicePixelRatio || 1;
         cv.style.width = cv.style.height = W + "px"; cv.width = cv.height = Math.round(W * D);
-        sample(); draw();
+        draw();
       }
-      // 외곽선 위에 촘촘한 점을 찍어 두고, 손가락이 지나간 점을 '덮였다'로 표시
-      function sample() {
-        if (!FLOORS[fi]) return;
-        const P = FLOORS[fi].pts.map(([x, y]) => [x * W, y * W]);
-        const keep = pts.length ? covered.filter(Boolean).length / pts.length : 0;
-        pts = [];
-        for (let i = 0; i < P.length; i++) {
+      // 선을 촘촘한 점들로 바꿈 (채점용)
+      function dense(P, closed, step) {
+        const out = [];
+        const n = closed ? P.length : P.length - 1;
+        for (let i = 0; i < n; i++) {
           const [ax, ay] = P[i], [bx, by] = P[(i + 1) % P.length];
-          const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 6));
-          for (let k = 0; k < n; k++) pts.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]);
+          const k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / step));
+          for (let j = 0; j < k; j++) out.push([ax + (bx - ax) * j / k, ay + (by - ay) * j / k]);
         }
-        covered = pts.map((_, i) => keep > 0 && i / pts.length < keep);
+        if (!closed && P.length) out.push(P[P.length - 1]);
+        return out;
       }
+      function path(P, closed) { g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (closed) g.closePath(); g.stroke(); }
       function draw() {
         if (!FLOORS[fi]) return;
         g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, W);
-        // 모눈종이
         g.strokeStyle = "#cfe0f5"; g.lineWidth = 1;
         for (let x = 0; x <= W; x += W / 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, W); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(W, x); g.stroke(); }
-        // 점선 외곽선
-        const P = FLOORS[fi].pts.map(([x, y]) => [x * W, y * W]);
-        g.setLineDash([8, 8]); g.strokeStyle = "#2f5fa8"; g.lineWidth = 4; g.lineJoin = "round";
-        g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); g.setLineDash([]);
-        // 덮인 부분
-        g.fillStyle = "#ff7a45";
-        pts.forEach(([x, y], i) => { if (covered[i]) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } });
-        // 손가락 자국
-        if (trail.length > 1) { g.strokeStyle = "#1d243355"; g.lineWidth = 3; g.beginPath(); trail.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
-        g.fillStyle = "#1d2433"; g.font = `900 ${Math.round(W * 0.07)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText(FLOORS[fi].f, W / 2, W * 0.5);
-        const r = covered.filter(Boolean).length / pts.length;
-        fill.style.transform = `scaleX(${Math.min(1, r / NEED)})`;
+        g.lineJoin = g.lineCap = "round";
+        if (phase === "show" || phase === "judge") {
+          g.setLineDash(phase === "judge" ? [8, 8] : []); g.strokeStyle = phase === "judge" ? "#2f5fa8" : "#2f5fa8"; g.lineWidth = phase === "judge" ? 4 : 6;
+          path(outline(), true); g.setLineDash([]);
+        }
+        g.strokeStyle = "#ff7a45"; g.lineWidth = 6;
+        strokes.forEach((s) => path(s, false));
+        g.fillStyle = "#1d243355"; g.font = `900 ${Math.round(W * 0.07)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        if (phase === "show") g.fillText(FLOORS[fi].f, W / 2, W * 0.5);
+      }
+      // 비슷한 정도 = '도면 선을 얼마나 덮었나'와 '그린 선이 도면 근처에 있나'를 둘 다 따져서(조화평균) %로
+      function similarity() {
+        const A = dense(outline(), true, 4);
+        const B = [].concat(...strokes.map((s) => dense(s, false, 4)));
+        if (B.length < 5) return 0;
+        // 가까울수록 높은 점수: 선에서 R*0.12 안이면 만점, R*1.12 넘게 떨어지면 0점
+        const R = W * 0.06, R2 = R * 1.35;
+        const credit = (p, Q) => {
+          let m = Infinity;
+          for (const q of Q) { const dx = q[0] - p[0], dy = q[1] - p[1]; if (Math.abs(dx) < R2 && Math.abs(dy) < R2) m = Math.min(m, Math.hypot(dx, dy)); }
+          return Math.max(0, Math.min(1, 1 - (m - R * 0.12) / R));
+        };
+        const avg = (P, Q) => P.reduce((t, p) => t + credit(p, Q), 0) / P.length;
+        const rec = avg(A, B), pre = avg(B, A);
+        return rec + pre ? Math.round((200 * rec * pre) / (rec + pre)) : 0;
       }
       function setFloor() {
+        phase = "show"; showLeft = SHOW; strokes = []; tries++;
         rows.forEach((r) => r.classList.remove("now")); rowOf(fi).classList.add("now");
         rowOf(fi).querySelector("span").textContent = "✏️ 지금 그리는 중";
-        setTimeout(() => { if (FLOORS[fi]) tip.textContent = `7호관 ${FLOORS[fi].f} 평면도를 따라 그려 보세요`; }, 900);
-        pts = []; trail = []; sample(); draw();
+        tip.textContent = `👀 7호관 ${FLOORS[fi].f} 평면도를 외워요!`;
+        badge.className = "tr-badge"; badge.textContent = "";
+        clearBtn.disabled = doneBtn.disabled = true;
+        draw();
+      }
+      ctx.onTick((dt) => {
+        if (phase !== "show") return;
+        showLeft -= dt;
+        badge.className = "tr-badge count"; badge.textContent = Math.max(1, Math.ceil(showLeft));
+        if (showLeft <= 0) {
+          phase = "draw"; badge.className = "tr-badge"; badge.textContent = "";
+          tip.textContent = `✏️ 기억나는 대로 ${FLOORS[fi].f} 모양을 그려요`;
+          clearBtn.disabled = doneBtn.disabled = false; ctx.sfx.tap(); draw();
+        }
+      });
+      function judge() {
+        if (phase !== "draw" || !ctx.running) return;
+        const sc = similarity();
+        phase = "judge"; clearBtn.disabled = doneBtn.disabled = true; draw();
+        badge.className = "tr-badge " + (sc >= PASS ? "ok" : "no"); badge.textContent = `${sc}%`;
+        const F = FLOORS[fi];
+        if (sc >= PASS) {
+          ctx.sfx.good(); scores.push(sc); built.push([F.f, F.rooms]); tries = 0;
+          const row = rowOf(fi); row.classList.remove("now"); row.classList.add("done"); row.querySelector("span").textContent = F.rooms;
+          ctx.setScore(built.length); ctx.setProgress(built.length / FLOORS.length);
+          tip.textContent = `🏗️ ${sc}% 비슷해요! ${F.f} 완성 · ${F.rooms.split(" · ")[0]} 등장`;
+          fi++;
+          if (fi >= FLOORS.length) {
+            const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+            setTimeout(() => ctx.win(`B1부터 5F까지 7호관 설계도 완성! 평균 ${avg}% 비슷했어요 🏗️`), 1200); return;
+          }
+          setTimeout(() => { if (ctx.running) setFloor(); }, 1500);
+        } else {
+          ctx.sfx.bad(); ctx.shake(board);
+          tip.textContent = `${sc}%… ${PASS}%가 넘어야 해요. 도면을 다시 보여줄게요!`;
+          setTimeout(() => { if (ctx.running) setFloor(); }, 1800);
+        }
       }
       function at(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-      function rub([x, y]) {
-        const R = Math.max(16, W * 0.05);
-        let hit = false;
-        for (let i = 0; i < pts.length; i++) {
-          const d = Math.hypot(pts[i][0] - x, pts[i][1] - y);
-          if (d < R) { hit = true; covered[i] = true; } else if (d < R * 1.6) hit = true;
-        }
-        if (!hit) {
-          offRun++;
-          if (offRun === 25) { ctx.addTime(-2); ctx.sfx.bad(); tip.textContent = "선 밖이에요! 점선을 따라가요 (-2초)"; ctx.shake(board); offRun = 0; drawing = false; trail = []; }
-        } else offRun = Math.max(0, offRun - 1);
-      }
-      function check() {
-        const r = covered.filter(Boolean).length / pts.length;
-        if (r < NEED) return;
-        const F = FLOORS[fi];
-        ctx.sfx.good(); built.push([F.f, F.rooms]);
-        const row = rowOf(fi); row.classList.remove("now"); row.classList.add("done"); row.querySelector("span").textContent = F.rooms;
-        ctx.setScore(built.length); ctx.setProgress(built.length / FLOORS.length);
-        tip.textContent = `🏗️ ${F.f} 완성! ${F.rooms.split(" · ")[0]} 등장`;
-        drawing = false; trail = [];
-        fi++;
-        if (fi >= FLOORS.length) { setTimeout(() => ctx.win("B1부터 5F까지 7호관 설계도 완성! 🏗️"), 300); return; }
-        setTimeout(setFloor, 250);
-      }
-      cv.addEventListener("pointerdown", (e) => { if (!ctx.running) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; last = at(e); trail = [last]; rub(last); draw(); });
-      cv.addEventListener("pointermove", (e) => {
-        if (!drawing || !ctx.running || !FLOORS[fi]) return;
-        const p = at(e);
-        // 빠르게 움직여도 빈틈이 없도록 사이 구간도 채워 줌
-        const n = Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / 5);
-        for (let k = 1; k <= n; k++) rub([last[0] + (p[0] - last[0]) * k / n, last[1] + (p[1] - last[1]) * k / n]);
-        last = p; trail.push(p); if (trail.length > 60) trail.shift();
-        draw(); check();
-      });
-      const up = () => { drawing = false; trail = []; draw(); };
+      cv.addEventListener("pointerdown", (e) => { if (!ctx.running || phase !== "draw") return; e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = [at(e)]; strokes.push(cur); draw(); });
+      cv.addEventListener("pointermove", (e) => { if (!cur || phase !== "draw") return; cur.push(at(e)); draw(); });
+      const up = () => { cur = null; };
       cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      clearBtn.addEventListener("click", () => { if (phase === "draw") { strokes = []; draw(); } });
+      doneBtn.addEventListener("click", judge);
       window.addEventListener("resize", resize);
-      window.__tr = { path: () => { const r = cv.getBoundingClientRect(); return FLOORS[fi] ? FLOORS[fi].pts.map(([x, y]) => [r.left + x * W, r.top + y * W]) : null; }, get fi() { return fi; } }; // 자동 테스트용
+      window.__tr = { path: () => { const r = cv.getBoundingClientRect(); return FLOORS[fi] ? FLOORS[fi].pts.map(([x, y]) => [r.left + x * W, r.top + y * W]) : null; }, get phase() { return phase; } }; // 자동 테스트용
       requestAnimationFrame(() => { resize(); setFloor(); });
     },
     learned() { return built.length ? built : FLOORS.map((F) => [F.f, F.rooms]); },

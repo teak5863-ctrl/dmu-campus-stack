@@ -195,7 +195,7 @@ window.DMU_BUILDINGS = [
     id: 7,
     name: "7호관",
     game: "minigames/7-trace.html",
-    gameName: "설계도 따라 그리기",
+    gameName: "설계도 외워 그리기",
     nickname: "건축 · 실내건축 · 시각디자인",
     color: "#6b4f3a",
     summary: "건축과, 실내건축디자인과, 시각디자인과가 모형 만들고 설계하는 건물이에요.",
