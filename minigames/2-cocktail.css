@@ -1,0 +1,89 @@
+.kt { flex: 1; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 8px; min-height: 0; }
+/* 손님 */
+.kt-cust { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 16px; padding: 8px 10px; box-shadow: 0 4px 14px #1d24331f; }
+.kt-face { font-size: 38px; line-height: 1; flex: none; }
+.kt-say { flex: 1; font-size: 14px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.kt-say small { display: block; color: var(--soft); font-weight: 700; font-size: 12px; }
+.kt-tag { flex: none; background: var(--cd); color: #fff; font-weight: 900; border-radius: 10px; padding: 4px 8px; font-size: 13px; }
+/* 레시피 카드 */
+.kt-recipe { display: flex; gap: 8px; align-items: center; background: #fffbe6; border-radius: 14px; padding: 6px 10px; font-size: 12px; font-weight: 800; line-height: 1.45; }
+.kt-recipe p { flex: 1; margin: 0; word-break: keep-all; }
+.kt-recipe button { flex: none; border: 0; border-radius: 10px; background: #fff; font: inherit; font-weight: 900; padding: 8px 10px; min-height: 40px; box-shadow: 0 3px 0 #e8dca0; cursor: pointer; }
+/* 바 & 잔 */
+.kt-bar { position: relative; display: grid; place-items: end center; min-height: 140px; background: linear-gradient(transparent 82%, #8a5a3c 82%, #6b4630); border-radius: 16px; padding-bottom: 8%; }
+.kt-glass { position: relative; border: 4px solid #ffffffee; border-top-width: 0; background: #ffffff40; box-shadow: inset 0 0 0 2px #c9d0db, 0 8px 18px #1d243326; overflow: visible; }
+.kt-glass.high { width: 84px; height: 170px; border-radius: 0 0 12px 12px; }
+.kt-glass.rocks { width: 116px; height: 106px; border-radius: 0 0 16px 16px; }
+.kt-glass.mug { width: 100px; height: 116px; border-radius: 0 0 18px 18px; background: #ffffffaa; }
+.kt-glass.mug::after { content: ""; position: absolute; right: -26px; top: 18%; width: 22px; height: 44%; border: 5px solid #ffffffee; border-left: 0; border-radius: 0 16px 16px 0; }
+.kt-glass.none { width: 90px; height: 120px; border: 3px dashed #8a94a6; background: #ffffffaa; box-shadow: none; display: grid; place-items: center; color: var(--ink); font-weight: 800; font-size: 12px; text-align: center; }
+.kt-liq { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.kt-layer { position: absolute; left: 0; right: 0; transition: background .4s; }
+.kt-tick { position: absolute; left: -12px; width: 14px; border-top: 2px solid #5a4a5e; }
+.kt-tick span { position: absolute; right: 16px; top: -9px; padding: 1px 4px; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px #1d243333; font-size: 10px; font-weight: 900; color: #5a4a5e; white-space: nowrap; }
+.kt-ice { position: absolute; font-size: 22px; line-height: 1; }
+.kt-garn { position: absolute; top: -26px; right: -14px; font-size: 28px; }
+.kt-stream { position: absolute; bottom: 100%; left: 50%; width: 8px; height: 60px; translate: -50% 0; border-radius: 4px; opacity: 0; }
+.kt-stream.on { opacity: 1; }
+.kt-glass.shake { animation: ktShake .15s linear 6; }
+@keyframes ktShake { 25% { transform: translate(-5px, -3px) rotate(-6deg); } 75% { transform: translate(5px, -3px) rotate(6deg); } }
+/* 작업대 */
+.kt-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.kt-tabs button { border: 0; border-radius: 10px; padding: 7px 2px; font: inherit; font-weight: 900; font-size: 12px; background: #eef2f7; color: var(--soft); cursor: pointer; min-height: 40px; }
+.kt-tabs button.on { background: var(--cd); color: #fff; }
+.kt-tabs button.ok::after { content: " ✓"; }
+.kt-panel { min-height: 118px; background: #fff; border-radius: 14px; padding: 8px; box-shadow: inset 0 0 0 2px #eef2f7; display: grid; gap: 6px; align-content: start; }
+.kt-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.kt-opt { border: 0; border-radius: 12px; background: #f4f6fa; font: inherit; font-weight: 800; font-size: 12px; padding: 6px 4px; min-height: 48px; cursor: pointer; box-shadow: 0 3px 0 #d6dbe4; display: grid; place-items: center; gap: 1px; line-height: 1.2; }
+.kt-opt i { font-style: normal; font-size: 20px; }
+.kt-opt.sel { background: #fff3c4; box-shadow: inset 0 0 0 3px #ffb02e; }
+.kt-opt .dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 -3px 0 #0002; }
+.kt-row { display: flex; gap: 6px; }
+.kt-row .mg-btn { min-height: 48px; font-size: 15px; }
+.kt-pour { touch-action: none; }
+.kt-pour.pressing { transform: translateY(3px); box-shadow: none; }
+.kt-note { margin: 0; font-size: 12px; color: var(--soft); font-weight: 700; text-align: center; }
+.kt-actions { display: flex; gap: 8px; }
+.kt-actions .mg-btn { min-height: 52px; }
+/* 레시피북 & 채점 */
+.kt-book { position: absolute; inset: 0; z-index: 8; background: #1d243366; display: grid; place-items: center; padding: 14px; }
+.kt-book[hidden] { display: none; }
+.kt-book .in { background: #fffbe6; border-radius: 18px; padding: 14px; width: 100%; max-height: 90%; overflow: auto; }
+.kt-book h3 { margin: 0 0 8px; }
+.kt-book ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.kt-book li { background: #fff; border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.5; word-break: keep-all; }
+.kt-book li b { display: block; font-size: 14px; }
+.kt-judge { position: absolute; left: 12px; right: 12px; top: 30%; z-index: 7; background: #fff; border-radius: 18px; padding: 14px; text-align: center; box-shadow: 0 16px 30px #1d243340; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }
+.kt-judge .stars { font-size: 30px; letter-spacing: 4px; }
+.kt-judge p { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--soft); line-height: 1.5; word-break: keep-all; }
+
+/* ===== 디테일 꾸미기 ===== */
+.kt-cust { border: 2px solid #ffffff; background: linear-gradient(180deg, #fff, #fff6ef); }
+.kt-face { width: 52px; height: 52px; display: grid; place-items: center; font-size: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffd9c2 75%); box-shadow: 0 3px 0 #1d243322; }
+/* 주문표: 핀으로 꽂은 종이 */
+.kt-recipe { position: relative; background: linear-gradient(180deg, #fffdf2, #fff6cf); border: 1px solid #efe2a8; box-shadow: 0 4px 10px #1d243322; rotate: -.6deg; padding-top: 9px; }
+.kt-recipe::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a9a, #d7263d); box-shadow: 0 2px 2px #0004; }
+/* 바: 뒤쪽 술장(병 실루엣) + 네온 간판 + 나무 카운터 */
+.kt-bar { overflow: hidden; background:
+  linear-gradient(180deg, transparent 82%, #a06a45 82%, #8a5a3c 84%, #6b4630 100%),
+  repeating-linear-gradient(90deg, transparent 0 18px, #00000012 18px 19px) bottom / 100% 18% no-repeat,
+  linear-gradient(180deg, transparent 0 34%, #5b3b2a 34% 36%, transparent 36% 62%, #5b3b2a 62% 64%, transparent 64%),
+  radial-gradient(ellipse 9px 22px at 50% 100%, #2f7fe0aa 98%, transparent) 0 calc(34% - 0px) / 38px 22% repeat-x,
+  radial-gradient(ellipse 8px 18px at 50% 100%, #e0525baa 98%, transparent) 19px 60% / 46px 18% repeat-x,
+  linear-gradient(180deg, #3b2740, #5e3a52 80%); }
+.kt-bar::before { content: "BAR · 1F"; position: absolute; top: 6px; left: 10px; font-weight: 900; font-size: 13px; letter-spacing: .12em; color: #ffe1f0;
+  padding: 2px 8px; border: 2px solid #ff7ab8; border-radius: 8px; text-shadow: 0 0 6px #ff7ab8, 0 0 12px #ff7ab8; box-shadow: 0 0 10px #ff7ab888, inset 0 0 8px #ff7ab855; }
+.kt-bar::before { content: "BAR · 1F"; }
+/* 잔: 유리 반사광 + 그림자 */
+.kt-glass::before { content: ""; position: absolute; left: 10%; top: 8%; width: 9%; height: 70%; border-radius: 99px; background: linear-gradient(180deg, #ffffffcc, #ffffff00); z-index: 2; pointer-events: none; }
+.kt-glass.none::before { display: none; }
+.kt-glass { box-shadow: inset 0 0 0 2px #c9d0db, 0 10px 0 -2px #00000033, 0 8px 18px #1d243340; }
+.kt-layer:last-child { box-shadow: inset 0 3px 0 #ffffff55; }
+.kt-glass.none { color: #fff; border-color: #ffffffaa; background: #ffffff22; }
+/* 작업대 탭: 칠판 느낌 */
+.kt-tabs { background: #3b2740; padding: 4px; border-radius: 12px; }
+.kt-tabs button { background: transparent; color: #e9d7f0; }
+.kt-tabs button.on { background: #ff7ab8; color: #fff; box-shadow: 0 0 10px #ff7ab888; }
+.kt-opt { background: linear-gradient(180deg, #fff, #f1f3f8); }
+.kt-opt.sel { background: linear-gradient(180deg, #fffbe0, #fff0b3); }

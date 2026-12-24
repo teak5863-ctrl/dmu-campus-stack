@@ -1,0 +1,72 @@
+.ev-wrap { flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; min-height: 0; }
+.ev-goal { margin: 0; text-align: center; font-weight: 800; color: var(--soft); font-size: 14px; }
+.ev-scene { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; min-height: 0; }
+.ev-person { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.ev-bubble { position: relative; background: #fff; border-radius: 16px; padding: 10px 14px; font-size: 17px; font-weight: 900; line-height: 1.35; text-align: center;
+  box-shadow: 0 6px 18px #1d243322; word-break: keep-all; animation: mgPop .3s cubic-bezier(.3,1.5,.5,1); }
+.ev-bubble small { display: block; margin-top: 4px; font-size: 14px; font-weight: 800; color: var(--ink); background: #fff3c4; border-radius: 8px; padding: 3px 6px; }
+.ev-bubble::after { content: ""; position: absolute; right: -10px; top: 50%; translate: 0 -50%; border: 10px solid transparent; border-left-color: #fff; border-right: 0; }
+.ev-face { font-size: 46px; line-height: 1; }
+.ev-board { display: grid; grid-template-rows: auto repeat(9, 1fr); gap: 3px; background: #2a3142; border-radius: 14px; padding: 6px; min-height: 0; }
+.ev-board-title { margin: 0 0 2px; color: #fff; font-size: 12px; font-weight: 900; text-align: center; }
+.ev-row { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 6px; background: #fff; border-radius: 8px; padding: 2px 6px 2px 2px; min-height: 0; box-shadow: inset 4px 0 0 var(--fc); }
+.ev-row b { display: grid; place-items: center; height: 100%; min-height: 24px; border-radius: 6px; background: var(--fc); color: #fff; font-size: 13px; font-weight: 900; }
+.ev-row span { font-size: 11.5px; font-weight: 700; color: var(--ink); line-height: 1.25; word-break: keep-all; }
+.ev-row i { font-style: normal; border-radius: 4px; }
+.ev-row i.hit { background: #fff3a8; box-shadow: 0 0 0 2px #ffd24d; }
+.ev-row.hit { animation: evHit .9s ease-out; }
+@keyframes evHit { 0%, 60% { box-shadow: inset 4px 0 0 var(--fc), 0 0 0 3px #ffd24d; } }
+.ev-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; background: #2a3142; padding: 10px; border-radius: 18px; }
+.ev-btn { aspect-ratio: 1; min-height: 46px; border-radius: 50%; border: 4px solid var(--fc); background: #fff; color: var(--ink); font: inherit; font-weight: 900; font-size: 18px; cursor: pointer; box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--fc) 35%, #fff); }
+.ev-btn.none { --fc: #8a94a6; opacity: .55; }
+.ev-btn:active { transform: translateY(2px); }
+.ev-btn.right { background: var(--ok); border-color: #b6f0d6; color: #fff; }
+.ev-btn.wrong { background: var(--bad); color: #fff; }
+
+/* ===== 디테일 꾸미기 ===== */
+.ev-goal { justify-self: center; background: #ffffffcc; color: var(--ink); border-radius: 999px; padding: 4px 14px; box-shadow: 0 2px 0 #1d243318; }
+.ev-face { width: 62px; height: 62px; display: grid; place-items: center; font-size: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffe9c7 70%); box-shadow: 0 4px 0 #1d243322, inset 0 -4px 0 #0000000d; animation: evBob 2.4s ease-in-out infinite; }
+@keyframes evBob { 50% { transform: translateY(-4px); } }
+.ev-bubble { border: 2px solid #1d243314; }
+/* 스테인리스 안내판 + 모서리 나사 */
+.ev-board { position: relative; padding: 8px 8px 8px; border: 2px solid #8b94a3;
+  background:
+    radial-gradient(circle, #6f7888 0 2.5px, #d7dde6 3px, transparent 4px) 6px 6px / calc(100% - 12px) calc(100% - 12px) no-repeat,
+    repeating-linear-gradient(90deg, #ffffff10 0 2px, transparent 2px 5px),
+    linear-gradient(160deg, #4a5366, #2a3142 55%, #3b4456); box-shadow: inset 0 2px 0 #ffffff30, 0 6px 14px #1d243333; }
+.ev-board-title { justify-self: center; font-family: ui-monospace, "Courier New", monospace; letter-spacing: .05em; color: #ffd86b;
+  background: #11151e; border-radius: 6px; padding: 2px 10px; text-shadow: 0 0 6px #ffb02e99; box-shadow: inset 0 1px 3px #000; }
+.ev-row { background: linear-gradient(180deg, #ffffff, #f2f4f8); }
+.ev-row b { background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 80%, #fff), var(--fc)); box-shadow: inset 0 -2px 0 #0002; }
+/* 엘리베이터 버튼 패널: 은색 패널 + 금속 테두리 버튼 + 누르면 빛나기 */
+.ev-pad { border: 2px solid #9aa3b2; background: repeating-linear-gradient(90deg, #ffffff12 0 2px, transparent 2px 5px), linear-gradient(170deg, #5a6478, #2f3748);
+  box-shadow: inset 0 2px 0 #ffffff33, 0 6px 14px #1d243344; }
+.ev-btn { position: relative; border: 0; background: radial-gradient(circle at 50% 38%, #ffffff, #e9edf3 70%);
+  box-shadow: 0 0 0 4px var(--fc), 0 0 0 7px #c9d0db, 0 4px 0 7px #1d243355, inset 0 -5px 0 #0000000f; transition: box-shadow .15s, background .15s; }
+.ev-btn::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 2px solid transparent; }
+.ev-btn:active { transform: translateY(3px); box-shadow: 0 0 0 4px var(--fc), 0 0 0 7px #c9d0db, inset 0 3px 6px #0002; }
+.ev-btn.right { background: radial-gradient(circle at 50% 38%, #fffbe0, #ffd86b 75%); color: var(--ink);
+  box-shadow: 0 0 0 4px #ffb02e, 0 0 0 7px #fff1b8, 0 0 22px 8px #ffd86b; }
+.ev-btn.wrong { background: radial-gradient(circle at 50% 38%, #ffb3b3, var(--bad)); box-shadow: 0 0 0 4px #b8323a, 0 0 0 7px #ffd0d0; }
+.ev-btn.none { box-shadow: 0 0 0 4px #8a94a6, 0 0 0 7px #c9d0db; }
+/* 안내판 줄이 두 줄로 넘어가도 잘리지 않게 + 넓은 화면에서 버튼이 너무 커지지 않게 */
+.ev-board { grid-template-rows: auto repeat(9, minmax(min-content, 1fr)); overflow: auto; }
+.ev-row { min-height: min-content; padding-top: 3px; padding-bottom: 3px; }
+.ev-row b { align-self: stretch; }
+.ev-pad { grid-template-columns: repeat(5, minmax(0, 64px)); justify-content: center; gap: 12px 14px; }
+.ev-btn { min-height: 0; width: 100%; }
+/* 키가 작은 화면: 버튼·말풍선을 줄여서 안내판 9줄이 다 보이게 */
+@media (max-height: 720px) {
+  .ev-wrap { gap: 5px; }
+  .ev-goal { font-size: 12px; padding: 2px 10px; }
+  .ev-bubble { padding: 6px 10px; font-size: 15px; }
+  .ev-bubble small { font-size: 12px; margin-top: 2px; }
+  .ev-face { width: 48px; height: 48px; font-size: 30px; }
+  .ev-board { padding: 5px; gap: 2px; }
+  .ev-board-title { font-size: 11px; }
+  .ev-row { padding-top: 1px; padding-bottom: 1px; }
+  .ev-row span { font-size: 10.5px; }
+  .ev-pad { grid-template-columns: repeat(5, minmax(0, 46px)); gap: 10px 12px; padding: 8px; }
+  .ev-btn { font-size: 15px; }
+}

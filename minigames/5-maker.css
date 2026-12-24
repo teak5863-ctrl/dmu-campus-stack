@@ -1,0 +1,100 @@
+/* 5호관 · 메이커 조립 공방 */
+.mk-wrap { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; min-height: 0; }
+
+/* 주문서 + 층 표시 */
+.mk-top { display: grid; grid-template-columns: 1fr 46px; gap: 8px; }
+.mk-order { position: relative; background: #fffdf4; border-radius: 12px; padding: 8px 12px 8px 16px; box-shadow: 0 4px 12px #1d24331f;
+  background-image: repeating-linear-gradient(180deg, transparent 0 21px, #e9e1c7 21px 22px); border-left: 6px dashed #e0a526; transform: rotate(-.4deg); }
+.mk-order::before { content: ""; position: absolute; top: -7px; left: 50%; width: 46px; height: 14px; translate: -50% 0; background: #ffffffb3; box-shadow: 0 1px 3px #0002; rotate: -3deg; }
+.mk-tag { margin: 0; font-size: 12px; font-weight: 800; color: var(--soft); }
+.mk-tag b { display: inline-block; background: var(--cd); color: #fff; border-radius: 8px; padding: 1px 8px; margin-right: 4px; }
+.mk-to { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-weight: 900; }
+.mk-to i { font-style: normal; font-size: 22px; }
+.mk-to strong { font-size: 17px; }
+.mk-to span { font-size: 13px; color: var(--cd); word-break: keep-all; }
+.mk-bld { display: grid; grid-template-rows: repeat(4, 1fr); gap: 3px; padding: 4px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #9aa7b6, #7d8a9a); border: 2px solid #5f6b7a; }
+.mk-bld span { position: relative; display: grid; place-items: center; border-radius: 5px; background: #e3e9f1; font-size: 11px; font-weight: 900; color: var(--soft); }
+.mk-bld span.here { background: #ffe9b0; color: #8a5a00; }
+.mk-bld span.to { background: var(--cd); color: #fff; animation: mkTo 1s ease-in-out infinite; }
+.mk-bld span.got::after { content: "📦"; position: absolute; right: -9px; top: -6px; font-size: 12px; }
+@keyframes mkTo { 50% { box-shadow: 0 0 0 2px #ffd24d, 0 0 10px #ffd24d; } }
+
+/* 설계도: 청사진 모눈종이 */
+.mk-bp { position: relative; min-height: 0; border-radius: 16px; overflow: hidden; touch-action: none;
+  background:
+    linear-gradient(#ffffff14 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, #ffffff14 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(#ffffff08 1px, transparent 1px) 0 0 / 5px 5px,
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / 5px 5px,
+    radial-gradient(circle at 30% 20%, #2f6fb8, #173f73);
+  box-shadow: inset 0 0 0 3px #ffffff33, inset 0 0 0 9px #173f73, inset 0 0 0 10px #ffffff40, 0 8px 18px #1d243340; }
+.mk-bp::before { content: "BLUEPRINT · 설계도"; position: absolute; left: 16px; top: 12px; font-size: 10px; font-weight: 900; letter-spacing: 2px; color: #cfe6ffaa; }
+.mk-bp.in .mk-svg { animation: mkIn .35s ease-out; }
+@keyframes mkIn { from { opacity: 0; transform: scale(.94); } }
+.mk-svg { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
+.mk-dim path { fill: none; stroke: #cfe6ff88; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.mk-title rect { fill: #173f73; stroke: #cfe6ff99; stroke-width: 1; }
+.mk-title text { fill: #cfe6ff; font-size: 8px; font-weight: 800; font-family: inherit; }
+.mk-slot { cursor: pointer; }
+.mk-slot .hit { fill: transparent; }
+.mk-slot .ghost * { fill: #ffffff0d !important; stroke: #e6f2ff !important; stroke-width: 2.4px !important; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.mk-bp.picking .mk-slot:not(.done) .ghost { animation: mkGhost 1s ease-in-out infinite; }
+@keyframes mkGhost { 50% { opacity: .45; } }
+.mk-slot.done .ghost { display: none; }
+.mk-slot.done { cursor: default; }
+.mk-slot .real { transform-box: fill-box; transform-origin: center; }
+.mk-slot.done .real { animation: mkSnap .3s cubic-bezier(.3, 1.6, .5, 1); filter: drop-shadow(0 3px 0 #0b254a66); }
+@keyframes mkSnap { from { transform: scale(1.35); opacity: .3; } }
+.mk-slot.nope .ghost * { stroke: #ff8a8a !important; }
+.mk-slot.nope { animation: mkNope .4s; }
+@keyframes mkNope { 30% { opacity: .4; } }
+
+/* 완성되면 움직여요 */
+.mk-bp.alive .pt-wheel, .mk-bp.alive .pt-prop { transform-box: fill-box; transform-origin: center; animation: mkSpin .25s linear infinite; }
+.mk-bp.alive .pt-bulb { animation: mkGlow .5s ease-in-out infinite alternate; }
+.mk-bp.alive .pt-rec, .mk-bp.alive .pt-bolt { animation: mkBlink .3s steps(2) infinite; }
+.mk-bp.alive .pt-face { fill: #7cf5a9; }
+.mk-bp.alive .pt-grip { transform-box: fill-box; transform-origin: left center; animation: mkGrip .4s ease-in-out infinite alternate; }
+@keyframes mkSpin { to { transform: rotate(360deg); } }
+@keyframes mkGlow { to { fill: #ffe14d; filter: drop-shadow(0 0 8px #fff27a); } }
+@keyframes mkBlink { 50% { opacity: .2; } }
+@keyframes mkGrip { to { transform: rotate(-14deg); } }
+.mk-bp.send .mk-svg { transition: transform .9s ease-in, opacity .9s ease-in; transform: translateY(-40%) scale(.6); opacity: 0; }
+.mk-stamp { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none; }
+.mk-stamp b { font-size: 34px; color: #fff; padding: 2px 18px; border: 4px solid #fff; border-radius: 12px; transform: rotate(-8deg); text-shadow: 0 2px 0 #0004;
+  background: #23a26dcc; animation: mkStamp .35s cubic-bezier(.3, 1.6, .5, 1); }
+.mk-stamp span { font-size: 14px; font-weight: 900; color: #173f73; background: #fffdf4; border-radius: 999px; padding: 5px 12px; box-shadow: 0 3px 8px #0003; word-break: keep-all; text-align: center; max-width: 90%; }
+@keyframes mkStamp { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } }
+
+/* 부품 선반: 타공판 */
+.mk-shelf { border-radius: 16px; padding: 8px; background:
+    radial-gradient(circle, #5d4630 2px, transparent 2.5px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #c99a6b, #a97a4e);
+  box-shadow: inset 0 0 0 3px #7a5534, 0 6px 14px #1d243333; }
+.mk-shelf-t { margin: 0 0 6px; text-align: center; font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 #5d4630; }
+.mk-tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.mk-part { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 2px; min-height: 76px; padding: 6px 3px 5px; border: 0; border-radius: 12px; cursor: grab;
+  background: linear-gradient(180deg, #fff, #eef2f7); box-shadow: 0 4px 0 #6f4f30, inset 0 0 0 2px #fff; font: inherit; color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.mk-part svg { width: 44px; height: 44px; pointer-events: none; }
+.mk-part span { font-size: 11px; font-weight: 900; line-height: 1.15; word-break: keep-all; text-align: center; pointer-events: none; }
+.mk-part em { position: absolute; top: 3px; right: 4px; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: var(--accent); border-radius: 8px; padding: 0 5px; }
+.mk-part.sel { transform: translateY(-5px); box-shadow: 0 9px 0 #6f4f30, inset 0 0 0 3px var(--accent), 0 0 14px #ffd24d; }
+.mk-part:active { transform: translateY(2px); box-shadow: 0 2px 0 #6f4f30; }
+.mk-part.used { opacity: .35; filter: grayscale(1); cursor: default; }
+.mk-ghost { position: fixed; z-index: 50; width: 64px; height: 64px; translate: -50% -70%; pointer-events: none; filter: drop-shadow(0 6px 6px #0005); }
+.mk-ghost svg { width: 100%; height: 100%; }
+
+@media (max-height: 700px) {
+  .mk-part { min-height: 62px; } .mk-part svg { width: 34px; height: 34px; }
+  .mk-to strong { font-size: 15px; } .mk-shelf-t { display: none; }
+}
+.mk-stamp[hidden] { display: none; }
+.mk-svg { inset: 30px 14px 44px; width: calc(100% - 28px); height: calc(100% - 74px); overflow: visible; }
+.mk-plate { position: absolute; right: 14px; bottom: 14px; display: grid; padding: 4px 10px; border: 1px solid #cfe6ff99; border-radius: 4px; background: #173f73; color: #cfe6ff; font-size: 10px; font-weight: 800; line-height: 1.35; }
+.mk-plate b { font-size: 11px; color: #fff; }
+/* 자 눈금 */
+.mk-bp::after { content: ""; position: absolute; left: 14px; bottom: 14px; width: 40%; height: 10px; border-bottom: 1px solid #cfe6ff88;
+  background: repeating-linear-gradient(90deg, #cfe6ff88 0 1px, transparent 1px 10px) bottom / 100% 6px no-repeat, repeating-linear-gradient(90deg, #cfe6ffaa 0 1px, transparent 1px 50px) bottom / 100% 10px no-repeat; }
+.mk-part { min-height: 84px; } .mk-part svg { width: 50px; height: 50px; } .mk-part span { font-size: 12px; }
+@media (max-height: 700px) { .mk-part { min-height: 62px; } .mk-part svg { width: 34px; height: 34px; } .mk-part span { font-size: 11px; } .mk-svg { inset: 26px 10px 36px; height: calc(100% - 62px); width: calc(100% - 20px); } }
+.mk-stamp { place-content: end center; padding-bottom: 52px; }
