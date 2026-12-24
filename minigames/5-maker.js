@@ -110,7 +110,10 @@
         const x1 = Math.max(...slots.map((q) => q.x + q.s / 2)) + m, y1 = Math.max(...slots.map((q) => q.y + q.s / 2)) + m;
         svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
         plate.innerHTML = `<b>5호관 ${b.floor} 주문</b><span>No.${bi + 1} ${b.item}</span>`;
-        svg.querySelectorAll(".mk-slot").forEach((g) => g.addEventListener("click", () => tapSlot(+g.dataset.i)));
+        svg.querySelectorAll(".mk-slot").forEach((g) => g.addEventListener("click", (e) => {
+          const s = slotAt(e.clientX, e.clientY, sel);
+          tapSlot(s ? s.i : +g.dataset.i);
+        }));
         // 선반
         const parts = MG.shuffle([...Object.keys(counts), ...b.decoy]);
         tray.innerHTML = "";
@@ -130,6 +133,13 @@
         tray.querySelectorAll(".mk-part").forEach((b) => b.classList.toggle("sel", b.dataset.p === sel));
         bp.classList.toggle("picking", !!sel);
         if (sel) ctx.sfx.beep(660, 0.05, "triangle", 0.08);
+      }
+      // 누른 자리 아래 겹쳐 있는 자리 중에서 고르기: 먼저 끼운 작은 부품이 큰 부품 자리를 가려도
+      // (예: 서빙 로봇 쟁반 · 화면을 먼저 끼운 뒤 몸체) 아직 비어 있는 자리, 그중 고른 부품과 맞는 자리를 우선해요.
+      function slotAt(x, y, p) {
+        const under = document.elementsFromPoint(x, y).map((el) => el.closest && el.closest(".mk-slot")).filter(Boolean);
+        const open = [...new Set(under)].map((g) => slots[+g.dataset.i]).filter((q) => q && !q.done);
+        return open.find((q) => q.p === p) || open[0] || null;
       }
       function tapSlot(i) {
         if (!ctx.running || busy) return;
@@ -195,9 +205,8 @@
           if (drag) {
             ghost.hidden = true; drag = false;
             if (cancel) return;
-            const el = document.elementFromPoint(e.clientX, e.clientY);
-            const g = el && el.closest && el.closest(".mk-slot");
-            if (g && ctx.running && !busy) { const s = slots[+g.dataset.i]; if (!s.done) tryPlace(p, s); }
+            const s = slotAt(e.clientX, e.clientY, p);
+            if (s && ctx.running && !busy) tryPlace(p, s);
           } else if (!cancel && ctx.running && !busy) select(p);
         };
         btn.addEventListener("pointerup", (e) => end(e, false));
